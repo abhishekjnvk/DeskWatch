@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="clock_styles">
+        <item>Minimal Horizontal</item>
+        <item>Stacked Large</item>
+        <item>Bold Stand</item>
+        <item>Outline Hollow (OLED Saver)</item>
+        <item>Minimal Analog</item>
+        <item>Retro 7-Segment LED</item>
+        <item>Word Clock</item>
+    </string-array>
+
+    <string-array name="accent_colors">
+        <item>Warm Amber</item>
+        <item>Pure White</item>
+        <item>Night Red</item>
+        <item>Soft Cyan</item>
+        <item>Dim Mint</item>
+    </string-array>
+
+    <string-array name="snooze_options">
+        <item>5 min</item>
+        <item>10 min</item>
+        <item>15 min</item>
+        <item>30 min</item>
+    </string-array>
+
+    <string-array name="orientation_options">
+        <item>Auto</item>
+        <item>Landscape</item>
+        <item>Reverse Landscape</item>
+        <item>Sensor Landscape</item>
+        <item>Portrait</item>
+    </string-array>
+
+    <string-array name="lcd_timeout_options">
+        <item>Off (Always AOD)</item>
+        <item>15 seconds</item>
+        <item>30 seconds</item>
+        <item>60 seconds</item>
+        <item>2 minutes</item>
+    </string-array>
+
+    <string-array name="volume_action_options">
+        <item>Snooze / Add 1m</item>
+        <item>Dismiss</item>
+        <item>Do nothing</item>
+    </string-array>
+
+    <string-array name="quick_timer_options">
+        <item>Off</item>
+        <item>1 min</item>
+        <item>5 min</item>
+        <item>15 min</item>
+        <item>Pomodoro (25m)</item>
+    </string-array>
+
+    <string-array name="pixel_shift_patterns">
+        <item>Lissajous Orbit</item>
+        <item>5×5 Grid Walk</item>
+        <item>Quadrant Sweep</item>
+    </string-array>
+
+    <string-array name="pixel_shift_ranges">
+        <item>Subtle (±12 dp)</item>
+        <item>Standard (±24 dp)</item>
+        <item>Wide (±40 dp)</item>
+    </string-array>
+</resources>

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/oled_black"
+    android:gravity="center"
+    android:keepScreenOn="true"
+    android:orientation="vertical"
+    android:padding="28dp">
+
+    <ImageView
+        android:id="@+id/ivAlertIcon"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:contentDescription="@string/alarm_title"
+        android:src="@drawable/ic_alarm"
+        app:tint="@color/accent_amber" />
+
+    <TextView
+        android:id="@+id/tvAlertTime"
+        android:layout_width="match_parent"
+        android:layout_height="104dp"
+        android:layout_marginTop="10dp"
+        android:fontFamily="sans-serif-thin"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:text="07:00"
+        android:textColor="@color/accent_amber"
+        android:textSize="88sp"
+        app:autoSizeMaxTextSize="88sp"
+        app:autoSizeMinTextSize="40sp"
+        app:autoSizeTextType="uniform" />
+
+    <TextView
+        android:id="@+id/tvAlertLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:fontFamily="sans-serif-light"
+        android:gravity="center"
+        android:text="Wake Up"
+        android:textColor="@color/text_primary"
+        android:textSize="22sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="44dp"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnSecondaryAction"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:layout_marginEnd="10dp"
+            android:layout_weight="1"
+            android:text="@string/alarm_snooze"
+            android:textColor="@color/text_primary"
+            android:textSize="17sp"
+            app:cornerRadius="34dp"
+            app:strokeColor="@color/divider_subtle" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPrimaryDismiss"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:text="@string/alarm_dismiss"
+            android:textColor="@color/oled_black"
+            android:textSize="17sp"
+            app:backgroundTint="@color/accent_amber"
+            app:cornerRadius="34dp" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnRestartTimer"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:text="@string/timer_restart"
+        android:textColor="@color/text_secondary"
+        android:visibility="gone" />
+
+</LinearLayout>
