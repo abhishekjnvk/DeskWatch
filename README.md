@@ -71,6 +71,31 @@ A lightweight, **ultra-battery-efficient** native Android Studio project designe
 The debug APK is generated at:
 `app/build/outputs/apk/debug/app-debug.apk`
 
+### Release build
+
+Latest signed APK: **[DeskWatch v1.1.0](https://github.com/abhishekjnvk/DeskWatch/releases/latest)**
+
+```bash
+./gradlew assembleRelease      # -> app/build/outputs/apk/release/app-release.apk
+./gradlew testDebugUnitTest    # 22 unit tests
+```
+
+Release signing reads `keystore.properties` from the repository root; when the file is
+absent the release build is left unsigned so CI and fresh clones still build.
+
+```properties
+storeFile=keystore/deskwatch-release.jks
+storePassword=…
+keyAlias=deskwatch
+keyPassword=…
+```
+
+`keystore.properties`, `*.jks` and `*.keystore` are git-ignored — **keep them backed up
+and never commit them.** Losing this key means you can no longer publish updates that
+install over an existing release. Installing a release-signed APK over a debug build
+fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`; uninstall the old app first (this
+clears its data).
+
 ---
 
 ## Tips for Maximizing Battery Life on an Old Phone
