@@ -80,8 +80,26 @@ object TimeFormatters {
         }
     }
 
-    fun formatPresetLabel(durationMs: Long): String {
-        val totalSeconds = (durationMs / 1000L).coerceAtLeast(0L)
+    /** Share of the day already spent, for the day-progress face: 0.0 at 00:00, ~1.0 at 23:59. */
+    fun dayProgressFraction(hourOfDay: Int, minute: Int): Float {
+        val minutes = (hourOfDay.coerceIn(0, 23) * 60 + minute.coerceIn(0, 59))
+        return minutes / 1440f
+    }
+
+    /**
+     * Minute-precision countdown for the battery-saving AOD path, e.g. `23 min`, `1 h 05`.
+     * Rounding up means a running timer never reads `0 min` before it is actually done.
+     */
+    fun formatDurationCoarse(durationMs: Long): String {
+        val totalMinutes = ((durationMs.coerceAtLeast(0L) + 59_999L) / 60_000L)
+        if (totalMinutes <= 0L) return "0 min"
+        if (totalMinutes < 60L) return "$totalMinutes min"
+        val hours = totalMinutes / 60L
+        val minutes = totalMinutes % 60L
+        return if (minutes == 0L) "$hours h" else String.format(Locale.US, "%d h %02d", hours, minutes)
+    }
+
+    fun formatPresetLabel(durationMs: Long): String {        val totalSeconds = (durationMs / 1000L).coerceAtLeast(0L)
         val hours = totalSeconds / 3600L
         val minutes = (totalSeconds % 3600L) / 60L
         val seconds = totalSeconds % 60L
@@ -96,6 +114,26 @@ object TimeFormatters {
                 append("${seconds}s")
             }
         }
+    }
+
+    private val durationLabelPattern = Regex(
+        """^(\d+)\s*(s|sec|secs|second|seconds|m|min|mins|minute|minutes|h|hr|hrs|hour|hours)$""",
+        RegexOption.IGNORE_CASE
+    )
+
+    /**
+     * True when a preset name is nothing but the duration spelled out, e.g. `3 min` for 180000ms.
+     * The grid shows the duration on its own already, so those names would only repeat it.
+     */
+    fun isDurationOnlyLabel(label: String, durationMs: Long): Boolean {
+        val match = durationLabelPattern.matchEntire(label.trim()) ?: return false
+        val amount = match.groupValues[1].toLongOrNull() ?: return false
+        val unitMs = when (match.groupValues[2].lowercase().first()) {
+            's' -> 1_000L
+            'm' -> 60_000L
+            else -> 3_600_000L
+        }
+        return amount * unitMs == durationMs
     }
 
     fun formatTimeUntil(targetMillis: Long, nowMillis: Long): String {

@@ -17,9 +17,10 @@ captures/
 .externalNativeBuild/
 .cxx/
 
-# Signing keys
+# Signing keys and their credentials
 *.jks
 *.keystore
+keystore.properties
 
 # OS junk
 .DS_Store

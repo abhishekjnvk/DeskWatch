@@ -41,9 +41,42 @@ class TimerStore(context: Context) {
         saveState(TimerState())
     }
 
-    fun loadPresets(): List<TimerPreset> {
-        val custom = loadCustomPresets()
-        return BUILT_IN_PRESETS + custom
+    fun loadPresets(): List<TimerPreset> = visiblePresets(
+        builtIns = BUILT_IN_PRESETS,
+        hiddenIds = loadHiddenPresetIds(),
+        custom = loadCustomPresets()
+    )
+
+    fun hasHiddenPresets(): Boolean = loadHiddenPresetIds().isNotEmpty()
+
+    /**
+     * Removes a preset of either kind. Built-ins are only hidden so they can come back with
+     * [restoreDefaults] — deleting "30 min" forever would be a trap.
+     */
+    fun deletePreset(preset: TimerPreset) {
+        if (preset.isBuiltIn) {
+            saveHiddenPresetIds(loadHiddenPresetIds() + preset.id)
+        } else {
+            saveCustomPresets(loadCustomPresets().filterNot { it.id == preset.id })
+        }
+    }
+
+    /** Puts a single deleted preset back, for the undo action. */
+    fun restorePreset(preset: TimerPreset) {
+        if (preset.isBuiltIn) {
+            saveHiddenPresetIds(loadHiddenPresetIds() - preset.id)
+            return
+        }
+        val custom = loadCustomPresets().toMutableList()
+        if (custom.none { it.id == preset.id }) {
+            custom.add(preset)
+            saveCustomPresets(custom)
+        }
+    }
+
+    /** Brings back every hidden built-in preset. */
+    fun restoreDefaults() {
+        saveHiddenPresetIds(emptySet())
     }
 
     fun addCustomPreset(durationMs: Long, label: String): TimerPreset {
@@ -60,9 +93,20 @@ class TimerStore(context: Context) {
         return preset
     }
 
-    fun deleteCustomPreset(id: String) {
-        val list = loadCustomPresets().filterNot { it.id == id }
-        saveCustomPresets(list)
+    private fun loadHiddenPresetIds(): Set<String> {
+        val raw = sp.getString(KEY_HIDDEN_PRESETS, null) ?: return emptySet()
+        return runCatching {
+            val arr = JSONArray(raw)
+            buildSet {
+                for (i in 0 until arr.length()) add(arr.getString(i))
+            }
+        }.getOrDefault(emptySet())
+    }
+
+    private fun saveHiddenPresetIds(ids: Set<String>) {
+        val arr = JSONArray()
+        ids.forEach { arr.put(it) }
+        sp.edit().putString(KEY_HIDDEN_PRESETS, arr.toString()).apply()
     }
 
     private fun loadCustomPresets(): List<TimerPreset> {
@@ -111,6 +155,15 @@ class TimerStore(context: Context) {
         private const val KEY_LABEL = "label"
         private const val KEY_AUTO_BREAK_MS = "auto_break_ms"
         private const val KEY_CUSTOM_PRESETS = "custom_presets_json"
+        private const val KEY_HIDDEN_PRESETS = "hidden_presets_json"
+
+        /** Built-ins the user deleted, then saved presets, in the order the grid shows them. */
+        fun visiblePresets(
+            builtIns: List<TimerPreset>,
+            hiddenIds: Set<String>,
+            custom: List<TimerPreset>
+        ): List<TimerPreset> = builtIns.filterNot { it.id in hiddenIds } + custom
+
 
         val BUILT_IN_PRESETS = listOf(
             TimerPreset("b_1m", "1 min", 60_000L, true),

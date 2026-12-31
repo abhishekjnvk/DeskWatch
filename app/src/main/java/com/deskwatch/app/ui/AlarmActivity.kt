@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
@@ -13,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
@@ -20,7 +22,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import com.deskwatch.app.R
 import com.deskwatch.app.alarm.AlarmScheduler
 import com.deskwatch.app.alarm.AlarmTimeCalculator
@@ -28,6 +30,7 @@ import com.deskwatch.app.core.TimeFormatters
 import com.deskwatch.app.data.AlarmItem
 import com.deskwatch.app.data.AlarmStore
 import com.deskwatch.app.data.Prefs
+import com.deskwatch.app.core.RotationFollower
 import com.deskwatch.app.databinding.ActivityAlarmBinding
 import com.deskwatch.app.databinding.DialogAlarmEditorBinding
 import java.util.Calendar
@@ -37,6 +40,9 @@ class AlarmActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAlarmBinding
     private lateinit var alarmStore: AlarmStore
     private lateinit var prefs: Prefs
+    /** Keeps this screen rotating with the phone, exactly like the clock home screen. */
+    private val rotationFollower by lazy { RotationFollower(this) }
+
     private lateinit var adapter: AlarmAdapter
 
     private var pendingRingtoneUri: String = ""
@@ -64,6 +70,8 @@ class AlarmActivity : AppCompatActivity() {
     ) { /* Optional fallback */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Start in the orientation the clock shows, then follow the phone like the clock does.
+        rotationFollower.applyInitialOrientation()
         super.onCreate(savedInstanceState)
         binding = ActivityAlarmBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -84,18 +92,22 @@ class AlarmActivity : AppCompatActivity() {
             onDelete = { alarm -> confirmDelete(alarm) },
             onToggleSkipNext = { alarm -> toggleSkipNext(alarm) }
         )
-        binding.rvAlarms.layoutManager = LinearLayoutManager(this)
+        // Two columns when the screen is wide, one when it is tall.
+        val spanCount = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 2 else 1
+        binding.rvAlarms.layoutManager = GridLayoutManager(this, spanCount)
         binding.rvAlarms.adapter = adapter
     }
 
     override fun onResume() {
         super.onResume()
+        rotationFollower.start()
         updatePermissionBanners()
         refreshList()
     }
 
     override fun onPause() {
         super.onPause()
+        rotationFollower.stop()
         stopSoundPreview()
     }
 
@@ -154,7 +166,8 @@ class AlarmActivity : AppCompatActivity() {
         if (next != null) {
             binding.tvNextAlarmSummary.visibility = View.VISIBLE
             binding.tvNextAlarmSummary.text = getString(
-                R.string.alarm_next_in,
+                R.string.alarm_next_at,
+                TimeFormatters.formatTimeShort(next.first.hour, next.first.minute, prefs.use24Hour),
                 TimeFormatters.formatTimeUntil(next.second, now)
             )
         } else {
@@ -357,7 +370,7 @@ class AlarmActivity : AppCompatActivity() {
                 .show()
         }
 
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle(if (existing == null) R.string.alarm_add else R.string.alarm_edit)
             .setView(editorBinding.root)
             .setPositiveButton(R.string.alarm_save) { _, _ ->
@@ -405,7 +418,17 @@ class AlarmActivity : AppCompatActivity() {
                 stopSoundPreview()
                 pendingRingtoneNameView = null
             }
-            .show()
+            .create()
+
+        dialog.show()
+        // Landscape leaves barely 250dp of height, so give the form the whole screen there and
+        // let the editor layout inside it scroll.
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+            dialog.window?.setLayout(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
     }
 
     private fun resolveRingtoneTitle(uriString: String): String {

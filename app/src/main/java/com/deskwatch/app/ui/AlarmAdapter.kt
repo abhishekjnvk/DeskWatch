@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.deskwatch.app.R
+import com.deskwatch.app.alarm.AlarmTimeCalculator
 import com.deskwatch.app.core.TimeFormatters
 import com.deskwatch.app.data.AlarmItem
 import com.deskwatch.app.databinding.ItemAlarmBinding
@@ -35,11 +36,17 @@ class AlarmAdapter(
         val timeColor = if (alarm.enabled) R.color.text_primary else R.color.text_tertiary
         holder.binding.tvAlarmTime.setTextColor(ContextCompat.getColor(ctx, timeColor))
 
+        // "Weekdays · Wake up · in 7h" — the countdown is what people actually want to see
         val meta = buildString {
             append(alarm.repeatSummary())
             if (alarm.label.isNotBlank()) {
                 append(" · ")
                 append(alarm.label)
+            }
+            if (alarm.enabled) {
+                val next = AlarmTimeCalculator.computeNextTriggerMillis(alarm, now)
+                append(" · ")
+                append(ctx.getString(R.string.alarm_in, TimeFormatters.formatTimeUntil(next, now)))
             }
         }
         holder.binding.tvAlarmMeta.text = meta

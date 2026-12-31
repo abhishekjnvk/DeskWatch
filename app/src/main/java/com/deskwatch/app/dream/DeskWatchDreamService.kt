@@ -163,10 +163,8 @@ class DeskWatchDreamService : DreamService() {
                 val rem = timerState.currentRemainingMs(SystemClock.elapsedRealtime())
                 if (rem > 0L) {
                     binding.pillTimer.visibility = View.VISIBLE
-                    binding.tvActiveTimer.text = getString(
-                        R.string.timer_ends_at,
-                        TimeFormatters.formatTimeShort(timerState.endWallClockMs, prefs.use24Hour)
-                    )
+                    // Same countdown as the AOD, at minute precision for this low-power surface
+                    binding.tvActiveTimer.text = TimeFormatters.formatDurationCoarse(rem)
                 } else {
                     binding.pillTimer.visibility = View.GONE
                 }

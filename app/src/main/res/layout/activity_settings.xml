@@ -19,7 +19,7 @@
             android:layout_width="44dp"
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/nav_clock"
+            android:contentDescription="@string/nav_back"
             android:src="@drawable/ic_back"
             app:tint="@color/text_primary" />
 
@@ -38,491 +38,657 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:overScrollMode="never">
+        android:overScrollMode="never"
+        android:scrollbars="none">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingBottom="32dp">
+            android:paddingBottom="28dp">
 
-            <!-- Section: Watch Face & Display -->
+            <!-- ============ Clock face ============ -->
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.12"
-                android:text="@string/section_display"
-                android:textAllCaps="true"
-                android:textColor="@color/accent_amber"
-                android:textSize="11sp" />
+                style="@style/SettingSectionLabel"
+                android:layout_marginTop="2dp"
+                android:text="@string/section_clock" />
 
             <LinearLayout
+                style="@style/DeskCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="18dp">
 
                 <LinearLayout
                     android:id="@+id/rowClockStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="10dp">
+                    style="@style/SettingRow">
+
+                    <com.deskwatch.app.ui.views.ScaledPreviewHost
+                        android:id="@+id/previewFaceHost"
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:layout_marginEnd="12dp"
+                        android:background="@drawable/bg_preview_surface"
+                        android:importantForAccessibility="no"
+                        android:padding="2dp" />
 
                     <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/setting_clock_style"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_clock_style" />
 
                     <TextView
                         android:id="@+id/tvClockStyleValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/accent_amber"
-                        android:textSize="14sp" />
+                        style="@style/SettingValue"
+                        android:layout_marginEnd="2dp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
-                <LinearLayout
-                    android:id="@+id/rowAccentColor"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="10dp">
+                <LinearLayout style="@style/SettingRow">
 
                     <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/setting_accent_color"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_accent_color" />
 
-                    <TextView
-                        android:id="@+id/tvAccentColorValue"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/accent_amber"
-                        android:textSize="14sp" />
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/dotAccent0"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="2dp"
+                            android:src="@drawable/bg_dot" />
+
+                        <ImageView
+                            android:id="@+id/dotAccent1"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="6dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="2dp"
+                            android:src="@drawable/bg_dot" />
+
+                        <ImageView
+                            android:id="@+id/dotAccent2"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="6dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="2dp"
+                            android:src="@drawable/bg_dot" />
+
+                        <ImageView
+                            android:id="@+id/dotAccent3"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="6dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="2dp"
+                            android:src="@drawable/bg_dot" />
+
+                        <ImageView
+                            android:id="@+id/dotAccent4"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_marginStart="6dp"
+                            android:background="?attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="2dp"
+                            android:src="@drawable/bg_dot" />
+                    </LinearLayout>
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
                 <LinearLayout
                     android:id="@+id/rowOrientation"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="10dp">
+                    style="@style/SettingRow">
 
                     <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/setting_orientation"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp" />
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_orientation" />
 
                     <TextView
                         android:id="@+id/tvOrientationValue"
-                        android:layout_width="wrap_content"
+                        style="@style/SettingValue"
+                        android:layout_marginEnd="2dp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
+                </LinearLayout>
+
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_24h" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switch24h"
+                        style="@style/SettingSwitch" />
+                </LinearLayout>
+
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_show_seconds" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchSeconds"
+                        style="@style/SettingSwitch" />
+                </LinearLayout>
+
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_show_date" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchDate"
+                        style="@style/SettingSwitch" />
+                </LinearLayout>
+
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_show_battery" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchBattery"
+                        style="@style/SettingSwitch" />
+                </LinearLayout>
+
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_show_next_alarm" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchNextAlarm"
+                        style="@style/SettingSwitch" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ============ Brightness & night ============ -->
+            <TextView
+                style="@style/SettingSectionLabel"
+                android:text="@string/section_brightness" />
+
+            <LinearLayout
+                style="@style/DeskCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_aod_brightness" />
+
+                    <TextView
+                        android:id="@+id/tvAodBrightnessValue"
+                        style="@style/SettingValue" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/seekAodBrightness"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="6dp"
+                    android:max="99"
+                    android:progressTint="@color/accent_cyan"
+                    android:thumbTint="@color/accent_cyan" />
+
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_light_sensor" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchLightSensor"
+                        style="@style/SettingSwitch" />
+                </LinearLayout>
+
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_night_dim" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchNightDim"
+                        style="@style/SettingSwitch" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/nightSection"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <View style="@style/SettingDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/rowNightHours"
+                        style="@style/SettingRow">
+
+                        <TextView
+                            style="@style/SettingLabel"
+                            android:text="@string/setting_night_hours" />
+
+                        <TextView
+                            android:id="@+id/tvNightHoursValue"
+                            style="@style/SettingValue"
+                            android:layout_marginEnd="2dp" />
+
+                        <ImageView
+                            android:layout_width="16dp"
+                            android:layout_height="16dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_chevron"
+                            app:tint="@color/text_tertiary" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingDivider" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textColor="@color/accent_amber"
-                        android:textSize="14sp" />
-                </LinearLayout>
+                        android:layout_marginTop="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_subtle" />
+                        <TextView
+                            style="@style/SettingLabel"
+                            android:text="@string/setting_night_brightness" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_24h" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_24h_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                        <TextView
+                            android:id="@+id/tvNightBrightnessValue"
+                            style="@style/SettingValue" />
                     </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switch24h" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_subtle" />
+                    <SeekBar
+                        android:id="@+id/seekNightBrightness"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:max="49"
+                        android:progressTint="@color/accent_cyan"
+                        android:thumbTint="@color/accent_cyan" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
+                    <View style="@style/SettingDivider" />
 
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_show_seconds" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_show_seconds_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                    <LinearLayout style="@style/SettingSwitchRow">
+
+                        <TextView
+                            style="@style/SettingLabel"
+                            android:text="@string/setting_night_amber" />
+
+                        <com.google.android.material.materialswitch.MaterialSwitch
+                            android:id="@+id/switchNightAmber"
+                            style="@style/SettingSwitch" />
                     </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchSeconds" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_subtle" />
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_show_date" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchDate" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_show_battery" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchBattery" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_show_next_alarm" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchNextAlarm" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="6dp" android:background="@color/divider_subtle" />
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_aod_brightness" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:id="@+id/tvAodBrightnessValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="18%" android:textColor="@color/accent_amber" android:textSize="14sp" />
-                </LinearLayout>
-
-                <SeekBar android:id="@+id/seekAodBrightness" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:max="99" android:progress="17" />
-            </LinearLayout>
-
-            <!-- Section: Night Mode & Burn-In -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.12"
-                android:text="@string/section_night"
-                android:textAllCaps="true"
-                android:textColor="@color/accent_amber"
-                android:textSize="11sp" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_burn_in" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_burn_in_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchBurnIn" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/rowPixelShiftPattern"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_pixel_shift_pattern" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:id="@+id/tvPixelShiftPatternValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/accent_amber" android:textSize="14sp" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/rowPixelShiftRange"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="8dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_pixel_shift_range" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:id="@+id/tvPixelShiftRangeValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/accent_amber" android:textSize="14sp" />
-                </LinearLayout>
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_pixel_shift_alpha" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_pixel_shift_alpha_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchPixelShiftAlpha" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/rowTestPixelShift"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:orientation="vertical"
-                    android:paddingVertical="8dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_pixel_shift_test" android:textColor="@color/accent_amber" android:textSize="14sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_pixel_shift_test_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                </LinearLayout>
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="6dp" android:background="@color/divider_subtle" />
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_light_sensor" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_light_sensor_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchLightSensor" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="6dp" android:background="@color/divider_subtle" />
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_night_dim" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_night_dim_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchNightDim" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:id="@+id/rowNightHours"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="10dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_night_hours" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:id="@+id/tvNightHoursValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="22:00 – 07:00" android:textColor="@color/accent_amber" android:textSize="14sp" />
-                </LinearLayout>
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_night_brightness" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:id="@+id/tvNightBrightnessValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="5%" android:textColor="@color/accent_amber" android:textSize="14sp" />
-                </LinearLayout>
-
-                <SeekBar android:id="@+id/seekNightBrightness" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:max="49" android:progress="4" />
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingTop="8dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_night_amber" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchNightAmber" android:layout_width="wrap_content" android:layout_height="wrap_content" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Section: Battery & Hardware Safety -->
+            <!-- ============ Burn-in ============ -->
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.12"
-                android:text="@string/section_battery"
-                android:textAllCaps="true"
-                android:textColor="@color/accent_amber"
-                android:textSize="11sp" />
+                style="@style/SettingSectionLabel"
+                android:text="@string/section_burn_in" />
 
             <LinearLayout
+                style="@style/DeskCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="18dp">
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_keep_on_charging" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_keep_on_charging_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchChargingOnly" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_burn_in" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchBurnIn"
+                        style="@style/SettingSwitch" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="6dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_low_batt_cutoff" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_low_batt_cutoff_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchLowBatt" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <LinearLayout
+                    android:id="@+id/rowPixelShift"
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_pixel_shift" />
+
+                    <TextView
+                        android:id="@+id/tvPixelShiftValue"
+                        style="@style/SettingValue"
+                        android:layout_marginEnd="2dp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ============ Battery safety ============ -->
+            <TextView
+                style="@style/SettingSectionLabel"
+                android:text="@string/section_battery" />
+
+            <LinearLayout
+                style="@style/DeskCard"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="18dp">
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_keep_on_charging" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchChargingOnly"
+                        style="@style/SettingSwitch" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="6dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_low_batt_cutoff" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchLowBatt"
+                        style="@style/SettingSwitch" />
+                </LinearLayout>
+
+                <View style="@style/SettingDivider" />
 
                 <LinearLayout
                     android:id="@+id/rowLcdTimeout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="10dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_lcd_timeout" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:id="@+id/tvLcdTimeoutValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/accent_amber" android:textSize="14sp" />
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_lcd_timeout" />
+
+                    <TextView
+                        android:id="@+id/tvLcdTimeoutValue"
+                        style="@style/SettingValue"
+                        android:layout_marginEnd="2dp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="6dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_temp_warning" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_temp_warning_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchTempWarning" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/rowBatteryAlerts"
+                    style="@style/SettingRow">
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="6dp" android:background="@color/divider_subtle" />
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_battery_alerts" />
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_charge_reminder" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_charge_reminder_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchChargeReminder" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-                </LinearLayout>
+                    <TextView
+                        android:id="@+id/tvBatteryAlertsValue"
+                        style="@style/SettingValue"
+                        android:layout_marginEnd="2dp" />
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="6dp" android:background="@color/divider_subtle" />
-
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_timer_saver" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_timer_saver_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchTimerSaver" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Section: Controls & Timer -->
+            <!-- ============ Controls ============ -->
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.12"
-                android:text="@string/section_controls"
-                android:textAllCaps="true"
-                android:textColor="@color/accent_amber"
-                android:textSize="11sp" />
+                style="@style/SettingSectionLabel"
+                android:text="@string/section_controls" />
 
             <LinearLayout
+                style="@style/DeskCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="18dp">
 
                 <LinearLayout
                     android:id="@+id/rowDoubleTapTimer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="10dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_double_tap_timer" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:id="@+id/tvDoubleTapTimerValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/accent_amber" android:textSize="14sp" />
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_double_tap_timer" />
+
+                    <TextView
+                        android:id="@+id/tvDoubleTapTimerValue"
+                        style="@style/SettingValue"
+                        android:layout_marginEnd="2dp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
                 <LinearLayout
                     android:id="@+id/rowVolumeAction"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingVertical="10dp">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/setting_volume_action" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:id="@+id/tvVolumeActionValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/accent_amber" android:textSize="14sp" />
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_volume_action" />
+
+                    <TextView
+                        android:id="@+id/tvVolumeActionValue"
+                        style="@style/SettingValue"
+                        android:layout_marginEnd="2dp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingVertical="6dp">
-                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_pomodoro_break" android:textColor="@color/text_primary" android:textSize="15sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_pomodoro_break_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
-                    </LinearLayout>
-                    <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/switchPomodoroBreak" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                <LinearLayout
+                    android:id="@+id/rowPomodoroBreak"
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_pomodoro_break" />
+
+                    <TextView
+                        android:id="@+id/tvPomodoroBreakValue"
+                        style="@style/SettingValue"
+                        android:layout_marginEnd="2dp" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
+                </LinearLayout>
+
+                <View style="@style/SettingDivider" />
+
+                <LinearLayout style="@style/SettingSwitchRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_timer_saver" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchTimerSaver"
+                        style="@style/SettingSwitch" />
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Section: System Integration -->
+            <!-- ============ System ============ -->
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:layout_marginBottom="8dp"
-                android:letterSpacing="0.12"
-                android:text="@string/section_system"
-                android:textAllCaps="true"
-                android:textColor="@color/accent_amber"
-                android:textSize="11sp" />
+                style="@style/SettingSectionLabel"
+                android:text="@string/section_system" />
 
             <LinearLayout
+                style="@style/DeskCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="18dp">
 
-                <LinearLayout android:id="@+id/rowDreamSettings" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:orientation="vertical" android:paddingVertical="8dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_open_dream" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_open_dream_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                <LinearLayout
+                    android:id="@+id/rowDreamSettings"
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_open_dream" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="4dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
-                <LinearLayout android:id="@+id/rowExactAlarm" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:orientation="vertical" android:paddingVertical="8dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_open_exact_alarm" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_open_exact_alarm_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                <LinearLayout
+                    android:id="@+id/rowExactAlarm"
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_open_exact_alarm" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="4dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
-                <LinearLayout android:id="@+id/rowFullScreenIntent" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:orientation="vertical" android:paddingVertical="8dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_open_fullscreen_intent" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_open_fullscreen_intent_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                <LinearLayout
+                    android:id="@+id/rowFullScreenIntent"
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_open_fullscreen_intent" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
 
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="4dp" android:background="@color/divider_subtle" />
+                <View style="@style/SettingDivider" />
 
-                <LinearLayout android:id="@+id/rowBatteryOpt" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:orientation="vertical" android:paddingVertical="8dp">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_open_battery_opt" android:textColor="@color/text_primary" android:textSize="15sp" />
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/setting_open_battery_opt_desc" android:textColor="@color/text_secondary" android:textSize="12sp" />
+                <LinearLayout
+                    android:id="@+id/rowBatteryOpt"
+                    style="@style/SettingRow">
+
+                    <TextView
+                        style="@style/SettingLabel"
+                        android:text="@string/setting_open_battery_opt" />
+
+                    <ImageView
+                        android:layout_width="16dp"
+                        android:layout_height="16dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_chevron"
+                        app:tint="@color/text_tertiary" />
                 </LinearLayout>
             </LinearLayout>
-
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

@@ -75,7 +75,8 @@ class Prefs(context: Context) {
         get() = sp.getBoolean(KEY_LOW_BATT_SLEEP, true)
         set(value) = sp.edit().putBoolean(KEY_LOW_BATT_SLEEP, value).apply()
 
-    var timerUltraSaverAod: Boolean
+    /** Keep the AOD timer pill ticking every second instead of showing whole minutes. */
+    var timerShowSecondsAod: Boolean
         get() = sp.getBoolean(KEY_TIMER_SAVER_AOD, true)
         set(value) = sp.edit().putBoolean(KEY_TIMER_SAVER_AOD, value).apply()
 
@@ -112,9 +113,21 @@ class Prefs(context: Context) {
         get() = sp.getInt(KEY_DOUBLE_TAP_TIMER, 4)
         set(value) = sp.edit().putInt(KEY_DOUBLE_TAP_TIMER, value.coerceIn(0, 4)).apply()
 
-    var pomodoroAutoBreak: Boolean
-        get() = sp.getBoolean(KEY_POMODORO_AUTO_BREAK, true)
-        set(value) = sp.edit().putBoolean(KEY_POMODORO_AUTO_BREAK, value).apply()
+    /** Break length chained after a Pomodoro run. 0 = no break prompt. */
+    var pomodoroBreakMinutes: Int
+        get() {
+            if (sp.contains(KEY_POMODORO_BREAK_MINUTES)) {
+                return sp.getInt(KEY_POMODORO_BREAK_MINUTES, POMODORO_BREAK_DEFAULT)
+            }
+            // Migrate the old on/off switch (was "5m break: on/off")
+            val legacyEnabled = sp.getBoolean(KEY_POMODORO_AUTO_BREAK, true)
+            val migrated = if (legacyEnabled) POMODORO_BREAK_DEFAULT else 0
+            sp.edit().putInt(KEY_POMODORO_BREAK_MINUTES, migrated).apply()
+            return migrated
+        }
+        set(value) = sp.edit().putInt(KEY_POMODORO_BREAK_MINUTES, value.coerceIn(0, 60)).apply()
+
+    fun pomodoroBreakMs(): Long = pomodoroBreakMinutes * 60_000L
 
     /** 0=Lissajous Orbit, 1=5x5 Grid Walk, 2=Quadrant Sweep */
     var pixelShiftPattern: Int
@@ -147,8 +160,25 @@ class Prefs(context: Context) {
         ORIENT_REVERSE_LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
         ORIENT_SENSOR_LANDSCAPE -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         ORIENT_PORTRAIT -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-        else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        // Fallback until OrientationSensor makes its first decision
+        else -> ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
     }
+
+    /**
+     * Last rotation decided by [com.deskwatch.app.core.OrientationSensor], as a `Surface`
+     * rotation, or -1 when nothing has been decided yet. Persisting it keeps the layout steady
+     * across the activity recreation that a rotation itself triggers.
+     */
+    var lastSensorRotation: Int
+        get() = sp.getInt(KEY_LAST_SENSOR_ROTATION, -1)
+        set(value) = sp.edit().putInt(KEY_LAST_SENSOR_ROTATION, value).apply()
+
+    /**
+     * True when the screen must follow the physical device orientation. DeskWatch reads this
+     * from the accelerometer itself, so rotation works even with the system rotation lock on.
+     */
+    fun usesSensorOrientation(): Boolean =
+        orientationLock == ORIENT_AUTO || orientationLock == ORIENT_SENSOR_LANDSCAPE
 
     fun quickTimerSpec(): Pair<Long, String>? = when (doubleTapQuickTimerIndex) {
         1 -> 60_000L to "1 min"
@@ -184,6 +214,14 @@ class Prefs(context: Context) {
         const val STYLE_ANALOG = 4
         const val STYLE_RETRO_LED = 5
         const val STYLE_WORD_CLOCK = 6
+        const val STYLE_DOT_MATRIX = 7
+        const val STYLE_BINARY = 8
+        const val STYLE_RADIAL = 9
+        const val STYLE_FLIP = 10
+        const val STYLE_SERIF = 11
+        const val STYLE_SPLIT = 12
+        const val STYLE_DAY_PROGRESS = 13
+        const val STYLE_COUNT = 14
 
         const val ACCENT_AMBER = 0
         const val ACCENT_WHITE = 1
@@ -226,6 +264,11 @@ class Prefs(context: Context) {
         private const val KEY_VOLUME_BTN_ACTION = "volume_btn_action"
         private const val KEY_DOUBLE_TAP_TIMER = "double_tap_timer"
         private const val KEY_POMODORO_AUTO_BREAK = "pomodoro_auto_break"
+        private const val KEY_POMODORO_BREAK_MINUTES = "pomodoro_break_minutes"
+        private const val KEY_LAST_SENSOR_ROTATION = "last_sensor_rotation"
+
+        /** Default Pomodoro break in minutes (0 = disabled). */
+        const val POMODORO_BREAK_DEFAULT = 5
         private const val KEY_PIXEL_SHIFT_PATTERN = "pixel_shift_pattern"
         private const val KEY_PIXEL_SHIFT_RANGE = "pixel_shift_range"
         private const val KEY_PIXEL_SHIFT_ALPHA = "pixel_shift_alpha"

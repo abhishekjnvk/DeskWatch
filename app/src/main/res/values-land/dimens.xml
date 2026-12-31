@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Short screens: keep the countdown ring inside the visible column. -->
+    <dimen name="timer_ring_size">168dp</dimen>
+    <dimen name="timer_remaining_text">30sp</dimen>
+    <dimen name="timer_remaining_text_long">20sp</dimen>
+</resources>

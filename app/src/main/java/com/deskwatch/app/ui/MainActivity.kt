@@ -3,6 +3,7 @@ package com.deskwatch.app.ui
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.pm.ActivityInfo
 import android.content.Intent
 import android.content.IntentFilter
 import android.hardware.Sensor
@@ -17,6 +18,7 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.GestureDetector
 import android.view.MotionEvent
+import android.view.Surface
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
@@ -25,6 +27,7 @@ import com.deskwatch.app.R
 import com.deskwatch.app.alarm.AlarmTimeCalculator
 import com.deskwatch.app.core.BurnInShifter
 import com.deskwatch.app.core.ImmersiveHelper
+import com.deskwatch.app.core.OrientationSensor
 import com.deskwatch.app.core.TimeFormatters
 import com.deskwatch.app.data.AlarmStore
 import com.deskwatch.app.data.Prefs
@@ -44,6 +47,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var gestureDetector: GestureDetector
 
     private var sensorManager: SensorManager? = null
+    private var orientationSensor: OrientationSensor? = null
     private var lightSensor: Sensor? = null
     private var sensorBrightness: Int? = null
     private var lastLightUpdateMs = 0L
@@ -98,7 +102,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             }
             renderClock()
             val timerRunning = renderTimerPill()
-            if (!prefs.showSeconds && (!timerRunning || prefs.timerUltraSaverAod)) {
+            if (!prefs.showSeconds && (!timerRunning || !prefs.timerShowSecondsAod)) {
                 stopSecondTicker()
                 return
             }
@@ -144,7 +148,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = Prefs(this)
-        requestedOrientation = prefs.resolvedOrientation()
+        applyRequestedOrientation()
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -165,10 +169,8 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
-        val desiredOrientation = prefs.resolvedOrientation()
-        if (requestedOrientation != desiredOrientation) {
-            requestedOrientation = desiredOrientation
-        }
+        applyRequestedOrientation()
+        startOrientationSensor()
 
         ImmersiveHelper.enterFullscreen(window)
         registerReceivers()
@@ -188,6 +190,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onPause() {
         super.onPause()
+        stopOrientationSensor()
         stopSecondTicker()
         handler.removeCallbacks(hideNavRunnable)
         handler.removeCallbacks(hideToastRunnable)
@@ -216,7 +219,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                 if (isLcdSleeping) return false
                 val spec = prefs.quickTimerSpec()
                 if (spec != null) {
-                    val autoBreak = if (prefs.pomodoroAutoBreak && spec.first == 1_500_000L) 300_000L else 0L
+                    val autoBreak = if (spec.first == 1_500_000L) prefs.pomodoroBreakMs() else 0L
                     TimerScheduler.start(this@MainActivity, spec.first, spec.second, autoBreak)
                     renderTimerPill()
                     updateSecondTickerState()
@@ -399,6 +402,75 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
+    /**
+     * Applies the orientation lock. Units that follow the phone are driven by [OrientationSensor]
+     * rather than the platform, so Auto keeps rotating while the system rotation lock is on.
+     */
+    private fun applyRequestedOrientation() {
+        if (!prefs.usesSensorOrientation()) {
+            stopOrientationSensor()
+        }
+        // While following the phone, always pin a concrete orientation. Handing control back to
+        // a platform sensor mode lets the framework rotate on its own — on a phone lying flat
+        // that shows up as the clock flipping back and forth, because gravity cannot decide and
+        // only [OrientationSensor]'s hysteresis keeps it still.
+        val desired = when {
+            !prefs.usesSensorOrientation() -> prefs.resolvedOrientation()
+            !hasAccelerometer() -> prefs.resolvedOrientation()
+            prefs.lastSensorRotation >= 0 ->
+                OrientationSensor.screenOrientationFor(prefs.lastSensorRotation)
+            // No decision yet (phone flat on a desk): hold the calm default instead of guessing.
+            prefs.orientationLock == Prefs.ORIENT_SENSOR_LANDSCAPE ->
+                ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+            else -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        }
+        if (requestedOrientation != desired) {
+            requestedOrientation = desired
+        }
+    }
+
+    private fun hasAccelerometer(): Boolean {
+        val manager = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        return manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null
+    }
+
+    private fun startOrientationSensor() {
+        if (!prefs.usesSensorOrientation()) {
+            stopOrientationSensor()
+            return
+        }
+        if (orientationSensor != null) return
+        val sensor = OrientationSensor(
+            context = this,
+            landscapeOnly = prefs.orientationLock == Prefs.ORIENT_SENSOR_LANDSCAPE
+        ) { rotation ->
+            prefs.lastSensorRotation = rotation
+            val screenOrientation = OrientationSensor.screenOrientationFor(rotation)
+            if (requestedOrientation != screenOrientation) {
+                requestedOrientation = screenOrientation
+            }
+        }
+        if (sensor.isAvailable) {
+            val stored = prefs.lastSensorRotation
+            sensor.start(if (stored >= 0) stored else currentDisplayRotation())
+            orientationSensor = sensor
+        }
+    }
+
+    private fun stopOrientationSensor() {
+        orientationSensor?.stop()
+        orientationSensor = null
+    }
+
+    private fun currentDisplayRotation(): Int {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            display?.rotation ?: Surface.ROTATION_0
+        } else {
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.rotation
+        }
+    }
+
     private fun registerReceivers() {
         val timeFilter = IntentFilter().apply {
             addAction(Intent.ACTION_TIME_TICK)
@@ -486,7 +558,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
             return
         }
         val timerState = timerStore.loadState()
-        val needsTimerSeconds = timerState.status == TimerStatus.RUNNING && !prefs.timerUltraSaverAod
+        val needsTimerSeconds = timerState.status == TimerStatus.RUNNING && prefs.timerShowSecondsAod
         val needsClockSeconds = prefs.showSeconds
         if (needsClockSeconds || needsTimerSeconds) {
             startSecondTicker()
@@ -592,11 +664,10 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
                     false
                 } else {
                     binding.pillTimer.visibility = View.VISIBLE
-                    binding.tvActiveTimer.text = if (prefs.timerUltraSaverAod || isThermalThrottled) {
-                        getString(
-                            R.string.timer_ends_at,
-                            TimeFormatters.formatTimeShort(state.endWallClockMs, prefs.use24Hour)
-                        )
+                    // Minutes:seconds (plus hours when long), unless the user opted out or the
+                    // phone is too hot to keep redrawing every second.
+                    binding.tvActiveTimer.text = if (!prefs.timerShowSecondsAod || isThermalThrottled) {
+                        TimeFormatters.formatDurationCoarse(remaining)
                     } else {
                         TimeFormatters.formatDuration(remaining)
                     }

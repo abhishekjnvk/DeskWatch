@@ -8,6 +8,21 @@
         <item>Minimal Analog</item>
         <item>Retro 7-Segment LED</item>
         <item>Word Clock</item>
+        <item>Dot Matrix</item>
+        <item>Binary Dots</item>
+        <item>Radial Rings</item>
+        <item>Flip Clock</item>
+        <item>Serif Elegant</item>
+        <item>Split Digital</item>
+        <item>Day Progress</item>
+    </string-array>
+
+    <string-array name="pomodoro_break_options">
+        <item>Off</item>
+        <item>5 min</item>
+        <item>10 min</item>
+        <item>15 min</item>
+        <item>20 min</item>
     </string-array>
 
     <string-array name="accent_colors">
@@ -26,10 +41,10 @@
     </string-array>
 
     <string-array name="orientation_options">
-        <item>Auto</item>
+        <item>Auto (follows the phone)</item>
         <item>Landscape</item>
-        <item>Reverse Landscape</item>
-        <item>Sensor Landscape</item>
+        <item>Reverse landscape</item>
+        <item>Landscape (flips both ways)</item>
         <item>Portrait</item>
     </string-array>
 

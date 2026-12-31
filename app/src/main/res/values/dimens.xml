@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Timer screen -->
+    <dimen name="timer_ring_size">212dp</dimen>
+    <dimen name="timer_remaining_text">54sp</dimen>
+    <dimen name="timer_remaining_text_long">34sp</dimen>
+</resources>

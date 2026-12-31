@@ -20,7 +20,7 @@
             android:id="@+id/statusTopRow"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
+            android:layout_marginBottom="10dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -32,7 +32,7 @@
                 android:letterSpacing="0.22"
                 android:text="WED, 30 DEC"
                 android:textColor="@color/text_secondary"
-                android:textSize="15sp" />
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/tvNightBadge"
@@ -62,12 +62,12 @@
                 android:id="@+id/tvTimeMain"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-thin"
+                android:fontFamily="sans-serif-light"
                 android:includeFontPadding="false"
-                android:letterSpacing="-0.02"
+                android:letterSpacing="-0.015"
                 android:text="09:41"
                 android:textColor="@color/accent_amber"
-                android:textSize="148sp" />
+                android:textSize="156sp" />
 
             <LinearLayout
                 android:layout_width="wrap_content"
@@ -117,7 +117,7 @@
                 android:includeFontPadding="false"
                 android:text="09"
                 android:textColor="@color/accent_amber"
-                android:textSize="148sp" />
+                android:textSize="152sp" />
 
             <TextView
                 android:layout_width="wrap_content"
@@ -137,7 +137,7 @@
                 android:includeFontPadding="false"
                 android:text="41"
                 android:textColor="@color/text_primary"
-                android:textSize="148sp" />
+                android:textSize="152sp" />
 
             <TextView
                 android:id="@+id/tvStackMeta"
@@ -255,6 +255,180 @@
                 android:textSize="50sp" />
         </LinearLayout>
 
+        <!-- Face 7: Dotted matrix -->
+        <FrameLayout
+            android:id="@+id/clockDotMatrix"
+            android:layout_width="420dp"
+            android:layout_height="104dp"
+            android:visibility="gone">
+
+            <com.deskwatch.app.ui.views.DotMatrixClockView
+                android:id="@+id/dotMatrixView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <!-- Face 8: Binary dots -->
+        <FrameLayout
+            android:id="@+id/clockBinary"
+            android:layout_width="440dp"
+            android:layout_height="112dp"
+            android:visibility="gone">
+
+            <com.deskwatch.app.ui.views.BinaryClockView
+                android:id="@+id/binaryClockView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <!-- Face 9: Radial rings -->
+        <FrameLayout
+            android:id="@+id/clockRadial"
+            android:layout_width="196dp"
+            android:layout_height="196dp"
+            android:visibility="gone">
+
+            <com.deskwatch.app.ui.views.RadialRingsClockView
+                android:id="@+id/radialRingsView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <!-- Face 10: Flip clock -->
+        <FrameLayout
+            android:id="@+id/clockFlip"
+            android:layout_width="300dp"
+            android:layout_height="108dp"
+            android:visibility="gone">
+
+            <com.deskwatch.app.ui.views.FlipClockView
+                android:id="@+id/flipClockView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </FrameLayout>
+
+        <!-- Face 11: Serif elegant -->
+        <LinearLayout
+            android:id="@+id/clockSerif"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvSerifMain"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:includeFontPadding="false"
+                android:letterSpacing="0.02"
+                android:text="09:41"
+                android:textColor="@color/accent_amber"
+                android:textSize="70sp" />
+
+            <TextView
+                android:id="@+id/tvSerifMeta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="serif"
+                android:letterSpacing="0.22"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Face 12: Split digital -->
+        <LinearLayout
+            android:id="@+id/clockSplit"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tvSplitHour"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-thin"
+                    android:includeFontPadding="false"
+                    android:text="09"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="64sp" />
+
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="64dp"
+                    android:layout_marginHorizontal="14dp"
+                    android:background="@color/divider_subtle" />
+
+                <TextView
+                    android:id="@+id/tvSplitMinute"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-thin"
+                    android:includeFontPadding="false"
+                    android:text="41"
+                    android:textColor="@color/text_primary"
+                    android:textSize="64sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvSplitMeta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-light"
+                android:letterSpacing="0.18"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Face 13: Day progress -->
+        <LinearLayout
+            android:id="@+id/clockDay"
+            android:layout_width="360dp"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvDayTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-thin"
+                android:includeFontPadding="false"
+                android:text="09:41"
+                android:textColor="@color/accent_amber"
+                android:textSize="70sp" />
+
+            <com.deskwatch.app.ui.views.DayProgressBarView
+                android:id="@+id/dayProgressView"
+                android:layout_width="match_parent"
+                android:layout_height="10dp"
+                android:layout_marginTop="10dp" />
+
+            <TextView
+                android:id="@+id/tvDayCaption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:fontFamily="sans-serif-light"
+                android:letterSpacing="0.14"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
         <!-- Bottom subtle pills -->
         <LinearLayout
             android:id="@+id/infoPillsRow"
@@ -264,30 +438,7 @@
             android:gravity="center"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/tvBattery"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill"
-                android:fontFamily="sans-serif-light"
-                android:paddingHorizontal="14dp"
-                android:paddingVertical="5dp"
-                android:text="85%"
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
 
-            <TextView
-                android:id="@+id/tvBatteryHealth"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:background="@drawable/bg_pill"
-                android:fontFamily="sans-serif-medium"
-                android:paddingHorizontal="12dp"
-                android:paddingVertical="5dp"
-                android:textColor="@color/danger"
-                android:textSize="12sp"
-                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/pillAlarm"
@@ -359,6 +510,44 @@
             android:text="@string/low_battery_blackout"
             android:textColor="@color/danger"
             android:textSize="11sp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+
+    <!-- Battery sits in the bottom-right corner so the clock stays uncluttered. -->
+    <LinearLayout
+        android:id="@+id/batteryCorner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="20dp"
+        android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tvBattery"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_pill"
+            android:fontFamily="sans-serif-light"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="5dp"
+            android:text="85%"
+            android:textColor="@color/text_secondary"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tvBatteryHealth"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_pill"
+            android:fontFamily="sans-serif-medium"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="5dp"
+            android:textColor="@color/danger"
+            android:textSize="12sp"
             android:visibility="gone" />
     </LinearLayout>
 

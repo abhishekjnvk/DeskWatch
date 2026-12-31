@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="20dp"
+    android:paddingTop="4dp">
+
+    <LinearLayout style="@style/SettingSwitchRow">
+
+        <TextView
+            style="@style/SettingLabel"
+            android:text="@string/setting_temp_warning" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchTempWarning"
+            style="@style/SettingSwitch" />
+    </LinearLayout>
+
+    <View style="@style/SettingDivider" />
+
+    <LinearLayout style="@style/SettingSwitchRow">
+
+        <TextView
+            style="@style/SettingLabel"
+            android:text="@string/setting_charge_reminder" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchChargeReminder"
+            style="@style/SettingSwitch" />
+    </LinearLayout>
+</LinearLayout>

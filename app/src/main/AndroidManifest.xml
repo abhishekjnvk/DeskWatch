@@ -59,6 +59,12 @@
             android:theme="@style/Theme.DeskWatch" />
 
         <activity
+            android:name=".ui.ClockFaceActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.SettingsActivity"
+            android:theme="@style/Theme.DeskWatch" />
+
+        <activity
             android:name=".ui.AlarmAlertActivity"
             android:directBootAware="true"
             android:exported="false"

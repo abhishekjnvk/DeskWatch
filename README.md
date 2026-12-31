@@ -8,23 +8,29 @@ A lightweight, **ultra-battery-efficient** native Android Studio project designe
 - **Pure OLED pitch-black (`#000000`)** background so OLED/AMOLED pixels stay completely off.
 - **Zero-polling clock updates**: driven by Android's OS-level `ACTION_TIME_TICK` broadcast (fires once per minute on the minute boundary — zero wasted CPU wakeups).
 - **OLED burn-in protection**: gentle deterministic Lissajous pixel shift once per minute.
-- **Responsive Portrait & Landscape desk-stand layouts** with 3 clock styles (*Minimal Horizontal*, *Stacked Large*, *Bold Stand*) and 5 dim accent colors (*Warm Amber*, *Pure White*, *Night Red*, *Soft Cyan*, *Dim Mint*).
+- **Responsive Portrait & Landscape desk-stand layouts** — landscape runs a bolder, larger clock face, and the battery sits in the top-right corner — with 14 watch faces (*Minimal Horizontal*, *Stacked Large*, *Bold Stand*, *Outline Hollow*, *Minimal Analog*, *Retro 7-Segment LED*, *Word Clock*, *Dot Matrix*, *Binary Dots*, *Radial Rings*, *Flip Clock*, *Serif Elegant*, *Split Digital*, *Day Progress*) and 5 dim accent colors (*Warm Amber*, *Pure White*, *Night Red*, *Soft Cyan*, *Dim Mint*).
+- **Dedicated watch-face page** (`ClockFaceActivity`): a grid of live cards, each running the real `activity_main` layout through `ClockFaceRenderer`, so what you tap is exactly what the clock shows.
+- **Rotation that ignores the system rotation lock**: Auto reads the accelerometer itself (`OrientationSensor`) and rotates the clock with the phone, even when Android's rotation lock is on.
+- **Rotation everywhere, not just the clock**: timer, alarms, settings and watch faces each run the same accelerometer-hysteresis follower (`RotationFollower`) as the home screen, so every screen turns with the phone even with Android's rotation lock on — and each ships a layout for both orientations.
 - **Quick gestures**:
   - **Tap anywhere** to reveal the floating dock (auto-hides after 5s).
   - **Swipe vertically** anywhere on the clock to adjust brightness live (saved automatically).
 - **Night Mode Auto-Dim**: schedule an overnight window (e.g., `22:00 – 07:00`) that dims brightness further and optionally shifts the display to circadian-friendly dim red.
+- **Battery in the corner**: the charge pill sits in the top-right corner of the screen so the clock itself stays uncluttered and never fights the dock.
 - **Battery guardrails**: optional *Keep screen on only while charging* and *Low-battery auto-sleep (< 15%)*.
 - **Native Screen Saver (`DreamService`)**: can automatically launch DeskWatch AOD whenever docked or charging.
 
 ### 2. Timer (Preset & Custom)
 - **9 built-in presets**: `1m`, `3m`, `5m`, `10m`, `15m`, `Pomodoro (25m)`, `30m`, `45m`, `1h`.
-- **Custom H / M / S timer** with optional label (e.g., *Tea*, *Focus*).
-- **Save custom presets** (long-press any saved custom preset to delete).
+- **Custom H / M / S timer** built from compact ± steppers with the duration spelled out in big digits above them (`DurationDraft` wraps 23→00 and 59→00), plus an optional label (e.g., *Tea*, *Focus*).
+- **Two-pane landscape**: countdown and builder on the left, preset shelf on the right.
+- **Delete any preset**: *Edit* puts a ✕ on every card (built-ins included) with an *Undo* snackbar, long-press works too, and *Restore* brings deleted built-ins back.
 - **0% background CPU usage**: no foreground countdown service or wake lock! Persists `endElapsedRealtime` + `endWallClockMillis` and schedules exact wakeup via `AlarmManager`.
-- **Timer Ultra-Low-Power AOD mode**: optionally displays target end time (`Ends 15:30`) on the AOD screen instead of 1-second redraws.
+- **Live countdown on the AOD**: the timer pill shows `mm:ss` and switches to `h:mm:ss` once a timer runs past an hour (turn off *Timer seconds on AOD* for whole minutes), and the timer page adds a circular progress ring with the target end time underneath.
 
 ### 3. Alarm
-- Create, edit, toggle, and delete multiple alarms.
+- Create, edit, toggle, and delete multiple alarms, as a single column in portrait and two columns in landscape.
+- Compact rows: big time on the left, switch and delete on the right, repeat and countdown under the time.
 - One-time or repeating weekday bitmasks with quick chips (*Once*, *Weekdays*, *Weekends*, *Every day*).
 - Custom ringtone selector (uses native system alarm tones — no bloated bundled audio).
 - Configurable snooze (`5`, `10`, `15`, `30` min), vibration toggle, and **Gentle Wake** (smooth 30-second crescendo volume fade-in).

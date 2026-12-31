@@ -20,13 +20,18 @@ object ClockFaceRenderer {
     private val thinTypeface: Typeface by lazy { Typeface.create("sans-serif-thin", Typeface.NORMAL) }
     private val mediumTypeface: Typeface by lazy { Typeface.create("sans-serif-medium", Typeface.NORMAL) }
 
+    /**
+     * @param styleOverride renders that watch face instead of `prefs.clockStyle`, so a face can
+     *   be previewed before it is saved (see [ClockStylePicker]).
+     */
     fun render(
         context: Context,
         binding: ActivityMainBinding,
         prefs: Prefs,
         cal: Calendar,
         isNightActive: Boolean,
-        forceHideSeconds: Boolean = false
+        forceHideSeconds: Boolean = false,
+        styleOverride: Int? = null
     ) {
         val showSeconds = prefs.showSeconds && !forceHideSeconds
         val formatted = TimeFormatters.formatClock(cal, prefs.use24Hour)
@@ -54,8 +59,15 @@ object ClockFaceRenderer {
         binding.clockAnalog.visibility = View.GONE
         binding.clockRetroLed.visibility = View.GONE
         binding.clockWord.visibility = View.GONE
+        binding.clockDotMatrix.visibility = View.GONE
+        binding.clockBinary.visibility = View.GONE
+        binding.clockRadial.visibility = View.GONE
+        binding.clockFlip.visibility = View.GONE
+        binding.clockSerif.visibility = View.GONE
+        binding.clockSplit.visibility = View.GONE
+        binding.clockDay.visibility = View.GONE
 
-        when (prefs.clockStyle) {
+        when (styleOverride ?: prefs.clockStyle) {
             Prefs.STYLE_STACKED -> {
                 binding.clockStacked.visibility = View.VISIBLE
                 binding.tvStackHour.text = formatted.hour
@@ -100,13 +112,10 @@ object ClockFaceRenderer {
 
             Prefs.STYLE_RETRO_LED -> {
                 binding.clockRetroLed.visibility = View.VISIBLE
-                // Keep unlit ghost segments pure black at night or with burn-in guard for zero OLED wear
-                val ghost = if (isNightActive || prefs.burnInProtection) {
-                    0xFF000000.toInt()
-                } else {
-                    0xFF09090C.toInt()
-                }
-                binding.sevenSegmentView.setColors(lit = accent, ghost = ghost)
+                binding.sevenSegmentView.setColors(
+                    lit = accent,
+                    ghost = ghostPixelColor(prefs, isNightActive)
+                )
                 binding.sevenSegmentView.setTime(formatted.hour, formatted.minute, showColon = true)
             }
 
@@ -123,6 +132,97 @@ object ClockFaceRenderer {
                 binding.tvWordLine3.text = words.line3
                 binding.tvWordLine3.setTextColor(secondaryDim)
                 binding.tvWordLine3.visibility = if (words.line3.isNotEmpty()) View.VISIBLE else View.GONE
+            }
+
+            Prefs.STYLE_DOT_MATRIX -> {
+                binding.clockDotMatrix.visibility = View.VISIBLE
+                binding.dotMatrixView.setColors(lit = accent, ghost = ghostPixelColor(prefs, isNightActive))
+                binding.dotMatrixView.setTime(formatted.hour, formatted.minute)
+            }
+
+            Prefs.STYLE_BINARY -> {
+                binding.clockBinary.visibility = View.VISIBLE
+                binding.binaryClockView.setColors(lit = accent, ghost = ghostPixelColor(prefs, isNightActive))
+                binding.binaryClockView.setTime(
+                    hour24 = cal.get(Calendar.HOUR_OF_DAY),
+                    minute = cal.get(Calendar.MINUTE)
+                )
+            }
+
+            Prefs.STYLE_RADIAL -> {
+                binding.clockRadial.visibility = View.VISIBLE
+                binding.radialRingsView.setColors(
+                    accent = accent,
+                    primary = primaryDim,
+                    secondary = secondaryDim,
+                    track = ContextCompat.getColor(context, R.color.divider_subtle)
+                )
+                binding.radialRingsView.setTime(
+                    hourStr = formatted.hour,
+                    minuteStr = formatted.minute,
+                    second = cal.get(Calendar.SECOND),
+                    showSeconds = showSeconds,
+                    minuteOfHour = cal.get(Calendar.MINUTE)
+                )
+            }
+
+            Prefs.STYLE_FLIP -> {
+                binding.clockFlip.visibility = View.VISIBLE
+                // Cards fade to near-black at night so only the digits stay lit
+                val card = if (isNightActive || prefs.burnInProtection) {
+                    0xFF060608.toInt()
+                } else {
+                    0xFF111114.toInt()
+                }
+                binding.flipClockView.setColors(
+                    accent = accent,
+                    primary = primaryDim,
+                    card = card,
+                    seam = ContextCompat.getColor(context, R.color.divider_subtle)
+                )
+                binding.flipClockView.setTime(formatted.hour, formatted.minute)
+            }
+
+            Prefs.STYLE_SERIF -> {
+                binding.clockSerif.visibility = View.VISIBLE
+                binding.tvSerifMain.text = "${formatted.hour}:${formatted.minute}"
+                binding.tvSerifMain.setTextColor(accent)
+                val meta = metaText(showSeconds, formatted.second, formatted.amPm)
+                binding.tvSerifMeta.text = meta
+                binding.tvSerifMeta.setTextColor(secondaryDim)
+                binding.tvSerifMeta.visibility = if (meta.isEmpty()) View.GONE else View.VISIBLE
+            }
+
+            Prefs.STYLE_SPLIT -> {
+                binding.clockSplit.visibility = View.VISIBLE
+                binding.tvSplitHour.text = formatted.hour
+                binding.tvSplitHour.setTextColor(accent)
+                binding.tvSplitMinute.text = formatted.minute
+                binding.tvSplitMinute.setTextColor(primaryDim)
+                val meta = metaText(showSeconds, formatted.second, formatted.amPm)
+                binding.tvSplitMeta.text = meta
+                binding.tvSplitMeta.setTextColor(secondaryDim)
+                binding.tvSplitMeta.visibility = if (meta.isEmpty()) View.GONE else View.VISIBLE
+            }
+
+            Prefs.STYLE_DAY_PROGRESS -> {
+                binding.clockDay.visibility = View.VISIBLE
+                binding.tvDayTime.text = "${formatted.hour}:${formatted.minute}"
+                binding.tvDayTime.setTextColor(accent)
+                val fraction = TimeFormatters.dayProgressFraction(
+                    hourOfDay = cal.get(Calendar.HOUR_OF_DAY),
+                    minute = cal.get(Calendar.MINUTE)
+                )
+                binding.dayProgressView.setColors(
+                    accent = accent,
+                    track = ContextCompat.getColor(context, R.color.divider_subtle)
+                )
+                binding.dayProgressView.setProgress(fraction)
+                binding.tvDayCaption.text = context.getString(
+                    R.string.face_day_progress,
+                    (fraction * 100).toInt().coerceIn(0, 100)
+                )
+                binding.tvDayCaption.setTextColor(secondaryDim)
             }
 
             Prefs.STYLE_BOLD_STAND -> {
@@ -146,6 +246,21 @@ object ClockFaceRenderer {
             }
         }
     }
+
+    /**
+     * Unlit-dot color for the dot-based faces: pure black at night or with the burn-in guard, so
+     * unlit pixels are completely off; a barely-there tint otherwise so the matrix still reads
+     * as a display when the room is lit.
+     */
+    private fun ghostPixelColor(prefs: Prefs, isNightActive: Boolean): Int =
+        if (isNightActive || prefs.burnInProtection) 0xFF000000.toInt() else 0xFF09090C.toInt()
+
+    /** Shared "seconds · AM/PM" suffix for the faces that show it under the time. */
+    private fun metaText(showSeconds: Boolean, second: String, amPm: String): String =
+        buildList {
+            if (showSeconds) add(":$second")
+            if (amPm.isNotEmpty()) add(amPm)
+        }.joinToString("  ")
 
     private fun renderHorizontalMeta(
         binding: ActivityMainBinding,
