@@ -587,13 +587,22 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun renderClock() {
+        val timerState = timerStore.loadState()
+        val activeTimerMs = when (timerState.status) {
+            TimerStatus.RUNNING -> timerState.currentRemainingMs(SystemClock.elapsedRealtime())
+            TimerStatus.PAUSED -> timerState.remainingMsWhenPaused
+            TimerStatus.IDLE -> null
+        }
+        val timerMs = if (activeTimerMs != null && activeTimerMs > 0L) activeTimerMs else null
+
         ClockFaceRenderer.render(
             context = this,
             binding = binding,
             prefs = prefs,
             cal = Calendar.getInstance(),
             isNightActive = isNightModeActive(),
-            forceHideSeconds = isThermalThrottled
+            forceHideSeconds = isThermalThrottled,
+            activeTimerRemainingMs = timerMs
         )
     }
 

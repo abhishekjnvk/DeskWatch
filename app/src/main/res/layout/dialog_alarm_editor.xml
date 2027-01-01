@@ -3,7 +3,9 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@color/surface_card">
+    android:background="@drawable/bg_dialog_surface"
+    android:overScrollMode="never"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -11,226 +13,367 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <TimePicker
-            android:id="@+id/timePickerAlarm"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:timePickerMode="spinner" />
-
-        <EditText
-            android:id="@+id/etAlarmLabel"
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/bg_pill"
-            android:hint="@string/alarm_label_hint"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences"
-            android:maxLines="1"
-            android:paddingHorizontal="16dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_tertiary"
-            android:textSize="14sp" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:letterSpacing="0.10"
-            android:text="@string/alarm_repeat"
-            android:textAllCaps="true"
-            android:textColor="@color/accent_amber"
-            android:textSize="11sp" />
-
-        <!-- Quick repeat presets -->
+        <!-- Time Picker Header Button (Opens Native TimePickerDialog) -->
         <LinearLayout
+            android:id="@+id/cardTimePickerHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/chipOnce"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_pill"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="@string/alarm_once"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/chipWeekdays"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_pill"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="@string/alarm_weekdays"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/chipWeekends"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_pill"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="@string/alarm_weekends"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-
-            <TextView
-                android:id="@+id/chipDaily"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_pill"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="5dp"
-                android:text="@string/alarm_daily"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <!-- Day toggles Mon..Sun -->
-        <LinearLayout
-            android:id="@+id/dayButtonsRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <TextView android:id="@+id/dayMon" style="@style/DayChipText" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginEnd="3dp" android:background="@drawable/bg_pill" android:gravity="center" android:text="M" android:textColor="@color/text_secondary" />
-            <TextView android:id="@+id/dayTue" style="@style/DayChipText" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_pill" android:gravity="center" android:text="T" android:textColor="@color/text_secondary" />
-            <TextView android:id="@+id/dayWed" style="@style/DayChipText" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_pill" android:gravity="center" android:text="W" android:textColor="@color/text_secondary" />
-            <TextView android:id="@+id/dayThu" style="@style/DayChipText" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_pill" android:gravity="center" android:text="T" android:textColor="@color/text_secondary" />
-            <TextView android:id="@+id/dayFri" style="@style/DayChipText" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_pill" android:gravity="center" android:text="F" android:textColor="@color/text_secondary" />
-            <TextView android:id="@+id/daySat" style="@style/DayChipText" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_pill" android:gravity="center" android:text="S" android:textColor="@color/text_secondary" />
-            <TextView android:id="@+id/daySun" style="@style/DayChipText" android:layout_width="0dp" android:layout_height="38dp" android:layout_weight="1" android:layout_marginStart="3dp" android:background="@drawable/bg_pill" android:gravity="center" android:text="S" android:textColor="@color/text_secondary" />
-        </LinearLayout>
-
-        <!-- Ringtone picker + Preview row -->
-        <LinearLayout
-            android:id="@+id/rowPickRingtone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:background="?attr/selectableItemBackground"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_card"
             android:clickable="true"
             android:focusable="true"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="18dp">
+
+            <TextView
+                android:id="@+id/tvAlarmTimeDisplay"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:includeFontPadding="false"
+                android:text="07:00 AM"
+                android:textColor="@color/accent_amber"
+                android:textSize="48sp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="sans-serif-medium"
+                android:letterSpacing="0.10"
+                android:text="TAP TO CHANGE TIME"
+                android:textColor="@color/text_tertiary"
+                android:textSize="11sp" />
+        </LinearLayout>
+
+        <!-- Label Input Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_input_field"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingVertical="8dp">
+            android:paddingHorizontal="14dp">
 
-            <TextView
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_label"
+                app:tint="@color/accent_amber" />
+
+            <EditText
+                android:id="@+id/etAlarmLabel"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/alarm_sound"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
-
-            <TextView
-                android:id="@+id/tvRingtoneName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxWidth="130dp"
-                android:maxLines="1"
-                android:text="@string/alarm_sound_default"
-                android:textColor="@color/accent_amber"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/btnPreviewSound"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_height="match_parent"
                 android:layout_marginStart="10dp"
-                android:background="@drawable/bg_pill"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/alarm_label_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_tertiary"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Minimal Repeat Schedule Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_repeat"
+                    app:tint="@color/accent_amber" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.10"
+                    android:text="@string/alarm_repeat"
+                    android:textAllCaps="true"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <!-- Quick repeat presets -->
+            <HorizontalScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/chipOnce"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_chip_unselected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="6dp"
+                        android:text="@string/alarm_once"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/chipWeekdays"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_chip_unselected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="6dp"
+                        android:text="@string/alarm_weekdays"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/chipWeekends"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_chip_unselected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="6dp"
+                        android:text="@string/alarm_weekends"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/chipDaily"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_chip_unselected"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:paddingHorizontal="12dp"
+                        android:paddingVertical="6dp"
+                        android:text="@string/alarm_daily"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </HorizontalScrollView>
+
+            <!-- Minimal Day toggles Mon..Sun -->
+            <LinearLayout
+                android:id="@+id/dayButtonsRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <TextView android:id="@+id/dayMon" style="@style/DayChipText" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginEnd="4dp" android:background="@drawable/bg_day_circle_unselected" android:gravity="center" android:text="M" android:textColor="@color/text_secondary" />
+                <TextView android:id="@+id/dayTue" style="@style/DayChipText" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_day_circle_unselected" android:gravity="center" android:text="T" android:textColor="@color/text_secondary" />
+                <TextView android:id="@+id/dayWed" style="@style/DayChipText" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_day_circle_unselected" android:gravity="center" android:text="W" android:textColor="@color/text_secondary" />
+                <TextView android:id="@+id/dayThu" style="@style/DayChipText" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_day_circle_unselected" android:gravity="center" android:text="T" android:textColor="@color/text_secondary" />
+                <TextView android:id="@+id/dayFri" style="@style/DayChipText" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_day_circle_unselected" android:gravity="center" android:text="F" android:textColor="@color/text_secondary" />
+                <TextView android:id="@+id/daySat" style="@style/DayChipText" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginHorizontal="2dp" android:background="@drawable/bg_day_circle_unselected" android:gravity="center" android:text="S" android:textColor="@color/text_secondary" />
+                <TextView android:id="@+id/daySun" style="@style/DayChipText" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="4dp" android:background="@drawable/bg_day_circle_unselected" android:gravity="center" android:text="S" android:textColor="@color/text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Minimal Options Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="4dp">
+
+            <!-- Ringtone picker + Preview row -->
+            <LinearLayout
+                android:id="@+id/rowPickRingtone"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?attr/selectableItemBackground"
                 android:clickable="true"
                 android:focusable="true"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="@string/alarm_preview_sound"
-                android:textColor="@color/text_primary"
-                android:textSize="11sp" />
-        </LinearLayout>
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
 
-        <!-- Snooze duration row -->
-        <LinearLayout
-            android:id="@+id/rowSnoozeDuration"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="8dp">
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_ringtone"
+                    app:tint="@color/accent_amber" />
 
-            <TextView
-                android:layout_width="0dp"
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/alarm_sound"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvRingtoneName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxWidth="110dp"
+                    android:maxLines="1"
+                    android:text="@string/alarm_sound_default"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="13sp" />
+
+                <TextView
+                    android:id="@+id/btnPreviewSound"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:background="@drawable/bg_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="10dp"
+                    android:paddingVertical="4dp"
+                    android:text="@string/alarm_preview_sound"
+                    android:textColor="@color/text_primary"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <View style="@style/SettingDivider" />
+
+            <!-- Snooze duration row -->
+            <LinearLayout
+                android:id="@+id/rowSnoozeDuration"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/alarm_snooze_duration"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
 
-            <TextView
-                android:id="@+id/tvSnoozeValue"
-                android:layout_width="wrap_content"
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_snooze"
+                    app:tint="@color/accent_amber" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/alarm_snooze_duration"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/tvSnoozeValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="10 min"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <View style="@style/SettingDivider" />
+
+            <!-- Vibrate row -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="10 min"
-                android:textColor="@color/accent_amber"
-                android:textSize="13sp" />
-        </LinearLayout>
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_vibrate"
+                    app:tint="@color/accent_amber" />
 
-            <TextView
-                android:layout_width="0dp"
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/alarm_vibrate"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchVibrate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <View style="@style/SettingDivider" />
+
+            <!-- Gentle wake row -->
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/alarm_vibrate"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingVertical="6dp">
 
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchVibrate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_sunrise"
+                    app:tint="@color/accent_amber" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingVertical="4dp">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:text="@string/alarm_gentle_wake"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
 
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/alarm_gentle_wake"
-                android:textColor="@color/text_primary"
-                android:textSize="14sp" />
-
-            <com.google.android.material.materialswitch.MaterialSwitch
-                android:id="@+id/switchGentleWake"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchGentleWake"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
         </LinearLayout>
 
     </LinearLayout>

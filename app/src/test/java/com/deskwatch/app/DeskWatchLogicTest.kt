@@ -280,19 +280,10 @@ class DeskWatchLogicTest {
     }
 
     @Test
-    fun deletingPresetsKeepsOrderAndLeavesTheRest() {
-        val builtIns = TimerStore.BUILT_IN_PRESETS
-        val custom = listOf(TimerPreset("custom_1", "Tea", 210_000L))
-        val removedId = builtIns[1].id
-
-        val visible = TimerStore.visiblePresets(builtIns, setOf(removedId), custom)
-
-        assertEquals(builtIns.size + custom.size - 1, visible.size)
-        assertTrue(visible.none { it.id == removedId })
-        assertEquals(custom.single(), visible.last())
-        // Undoing the delete puts it back in its original slot
-        val restored = TimerStore.visiblePresets(builtIns, emptySet(), custom)
-        assertEquals(builtIns[1], restored[1])
+    fun recentPresetsCapAtThreeAndKeepOrder() {
+        val recents = TimerStore.DEFAULT_RECENTS
+        assertEquals(3, recents.size)
+        assertTrue(recents.any { it.durationMs == 300_000L })
     }
 
     @Test

@@ -44,12 +44,14 @@
             android:name=".ui.TimerActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity"
+            android:screenOrientation="unspecified"
             android:theme="@style/Theme.DeskWatch" />
 
         <activity
             android:name=".ui.AlarmActivity"
             android:exported="false"
             android:parentActivityName=".ui.MainActivity"
+            android:screenOrientation="unspecified"
             android:theme="@style/Theme.DeskWatch" />
 
         <activity

@@ -1,6 +1,5 @@
 package com.deskwatch.app.ui
 
-import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -13,7 +12,6 @@ import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.GridLayoutManager
 import com.deskwatch.app.R
 import com.deskwatch.app.core.DurationDraft
-import com.deskwatch.app.core.RotationFollower
 import com.deskwatch.app.core.TimeFormatters
 import com.deskwatch.app.data.Prefs
 import com.deskwatch.app.data.TimerPreset
@@ -22,7 +20,6 @@ import com.deskwatch.app.data.TimerStatus
 import com.deskwatch.app.data.TimerStore
 import com.deskwatch.app.databinding.ActivityTimerBinding
 import com.deskwatch.app.timer.TimerScheduler
-import com.google.android.material.snackbar.Snackbar
 import java.util.Locale
 
 class TimerActivity : AppCompatActivity() {
@@ -30,8 +27,6 @@ class TimerActivity : AppCompatActivity() {
     private lateinit var binding: ActivityTimerBinding
     private lateinit var timerStore: TimerStore
     private lateinit var prefs: Prefs
-    /** Keeps this screen rotating with the phone, exactly like the clock home screen. */
-    private val rotationFollower by lazy { RotationFollower(this) }
 
     private lateinit var adapter: TimerPresetAdapter
 
@@ -44,9 +39,6 @@ class TimerActivity : AppCompatActivity() {
     private val active get() = binding.incActive
     private val custom get() = binding.incCustom
     private val presets get() = binding.incPresets
-
-    private val wide: Boolean
-        get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     private val uiTicker = object : Runnable {
         override fun run() {
@@ -69,8 +61,6 @@ class TimerActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Start in the orientation the clock shows, then follow the phone like the clock does.
-        rotationFollower.applyInitialOrientation()
         super.onCreate(savedInstanceState)
         binding = ActivityTimerBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -85,13 +75,11 @@ class TimerActivity : AppCompatActivity() {
         )
         setupSteppers()
         setupPresetGrid()
-        setupEditControls()
         setupButtons()
     }
 
     override fun onResume() {
         super.onResume()
-        rotationFollower.start()
         refreshPresets()
         val state = timerStore.loadState()
         renderState(state)
@@ -102,8 +90,6 @@ class TimerActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        rotationFollower.stop()
-        // Zero CPU ticks when user leaves timer screen — AlarmManager handles exact wakeup
         stopUiTicker()
     }
 
@@ -114,7 +100,25 @@ class TimerActivity : AppCompatActivity() {
         custom.btnMinutesDown.setOnClickListener { changeDraft(draft.adjustMinutes(-1)) }
         custom.btnSecondsUp.setOnClickListener { changeDraft(draft.adjustSeconds(1)) }
         custom.btnSecondsDown.setOnClickListener { changeDraft(draft.adjustSeconds(-1)) }
+
+        custom.chipAdd1m.setOnClickListener { addMinutesToDraft(1) }
+        custom.chipAdd5m.setOnClickListener { addMinutesToDraft(5) }
+        custom.chipAdd10m.setOnClickListener { addMinutesToDraft(10) }
+        custom.chipAdd15m.setOnClickListener { addMinutesToDraft(15) }
+        custom.chipAdd30m.setOnClickListener { addMinutesToDraft(30) }
+        custom.chipResetDraft.setOnClickListener { changeDraft(DurationDraft(0, 0, 0)) }
+
         renderDraft()
+    }
+
+    private fun addMinutesToDraft(minutesToAdd: Int) {
+        val maxMs = (23 * 3600L + 59 * 60L + 59L) * 1000L
+        val nextMs = (draft.totalMs + minutesToAdd * 60_000L).coerceAtMost(maxMs)
+        val totalSec = nextMs / 1000L
+        val h = (totalSec / 3600L).coerceIn(0L, 23L).toInt()
+        val m = ((totalSec % 3600L) / 60L).toInt()
+        val s = (totalSec % 60L).toInt()
+        changeDraft(DurationDraft(h, m, s))
     }
 
     private fun changeDraft(next: DurationDraft) {
@@ -122,10 +126,6 @@ class TimerActivity : AppCompatActivity() {
         renderDraft()
     }
 
-    /**
-     * Shows the draft as big digits plus the three wheels, so the pickers and the total can never
-     * disagree in the user's head.
-     */
     private fun renderDraft() {
         custom.tvHours.text = String.format(Locale.US, "%02d", draft.hours)
         custom.tvMinutes.text = String.format(Locale.US, "%02d", draft.minutes)
@@ -140,37 +140,13 @@ class TimerActivity : AppCompatActivity() {
     }
 
     private fun setupPresetGrid() {
-        val spanCount = when {
-            wide -> 3
-            resources.configuration.screenWidthDp >= 560 -> 4
-            else -> 3
-        }
         adapter = TimerPresetAdapter(
-            items = timerStore.loadPresets(),
+            items = timerStore.loadRecentPresets(),
             onClick = { preset -> startPreset(preset) },
-            onDelete = { preset -> deletePreset(preset) }
+            onDelete = { }
         )
-        presets.rvPresets.layoutManager = GridLayoutManager(this, spanCount)
+        presets.rvPresets.layoutManager = GridLayoutManager(this, 3)
         presets.rvPresets.adapter = adapter
-    }
-
-    private fun setupEditControls() {
-        presets.btnEditPresets.setOnClickListener {
-            val editing = !adapter.isEditing
-            adapter.setEditing(editing)
-            presets.btnEditPresets.setText(
-                if (editing) R.string.timer_preset_done else R.string.timer_preset_edit
-            )
-            presets.tvPresetHint.visibility = if (editing) View.GONE else View.VISIBLE
-            updatePresetControls()
-        }
-        presets.btnRestorePresets.setOnClickListener {
-            timerStore.restoreDefaults()
-            adapter.setEditing(false)
-            presets.btnEditPresets.setText(R.string.timer_preset_edit)
-            presets.tvPresetHint.visibility = View.VISIBLE
-            refreshPresets()
-        }
     }
 
     private fun setupButtons() {
@@ -181,9 +157,9 @@ class TimerActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             val label = custom.etTimerLabel.text.toString().trim()
-            val state = TimerScheduler.start(this, duration, label)
-            renderState(state)
-            startUiTicker()
+            timerStore.recordRecentTimer(duration, label)
+            TimerScheduler.start(this, duration, label)
+            finish()
         }
 
         custom.btnSavePreset.setOnClickListener {
@@ -193,8 +169,7 @@ class TimerActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             val label = custom.etTimerLabel.text.toString().trim()
-            timerStore.addCustomPreset(duration, label)
-            custom.etTimerLabel.setText("")
+            timerStore.recordRecentTimer(duration, label)
             refreshPresets()
             Toast.makeText(this, R.string.timer_preset_saved, Toast.LENGTH_SHORT).show()
         }
@@ -228,43 +203,13 @@ class TimerActivity : AppCompatActivity() {
 
     private fun startPreset(preset: TimerPreset) {
         val autoBreak = if (preset.durationMs == POMODORO_DURATION_MS) prefs.pomodoroBreakMs() else 0L
-        val state = TimerScheduler.start(this, preset.durationMs, preset.label, autoBreak)
-        renderState(state)
-        startUiTicker()
-    }
-
-    /**
-     * Removing a preset is cheap to undo and easy to regret, so it happens immediately and offers
-     * an undo instead of an "are you sure?" dialog.
-     */
-    private fun deletePreset(preset: TimerPreset) {
-        timerStore.deletePreset(preset)
-        refreshPresets()
-        val duration = TimeFormatters.formatPresetLabel(preset.durationMs)
-        val snackbar = Snackbar.make(
-            binding.root,
-            getString(R.string.timer_preset_removed, duration),
-            Snackbar.LENGTH_LONG
-        )
-        snackbar.setAction(R.string.timer_undo) {
-            timerStore.restorePreset(preset)
-            refreshPresets()
-        }
-        snackbar.setBackgroundTint(ContextCompat.getColor(this, R.color.surface_card_elevated))
-        snackbar.setTextColor(ContextCompat.getColor(this, R.color.text_primary))
-        snackbar.setActionTextColor(ContextCompat.getColor(this, R.color.accent_amber))
-        snackbar.show()
+        timerStore.recordRecentTimer(preset.durationMs, preset.label)
+        TimerScheduler.start(this, preset.durationMs, preset.label, autoBreak)
+        finish()
     }
 
     private fun refreshPresets() {
-        adapter.update(timerStore.loadPresets())
-        updatePresetControls()
-    }
-
-    private fun updatePresetControls() {
-        val canRestore = timerStore.hasHiddenPresets()
-        presets.btnRestorePresets.visibility =
-            if (canRestore && adapter.isEditing) View.VISIBLE else View.GONE
+        adapter.update(timerStore.loadRecentPresets())
     }
 
     private fun renderState(state: TimerState) {
@@ -298,7 +243,6 @@ class TimerActivity : AppCompatActivity() {
 
     private fun renderCountdown(state: TimerState, remainingMs: Long) {
         active.tvRemaining.text = TimeFormatters.formatDuration(remainingMs)
-        // Long durations need a smaller face so the digits stay inside the ring
         val longText = active.tvRemaining.text.length > 5
         val dimensId = if (longText) R.dimen.timer_remaining_text_long else R.dimen.timer_remaining_text
         active.tvRemaining.setTextSize(

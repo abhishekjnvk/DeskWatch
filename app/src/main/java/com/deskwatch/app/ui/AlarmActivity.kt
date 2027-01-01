@@ -2,6 +2,7 @@ package com.deskwatch.app.ui
 
 import android.Manifest
 import android.app.NotificationManager
+import android.app.TimePickerDialog
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -14,8 +15,8 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.LayoutInflater
-import android.view.ViewGroup
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -30,7 +31,6 @@ import com.deskwatch.app.core.TimeFormatters
 import com.deskwatch.app.data.AlarmItem
 import com.deskwatch.app.data.AlarmStore
 import com.deskwatch.app.data.Prefs
-import com.deskwatch.app.core.RotationFollower
 import com.deskwatch.app.databinding.ActivityAlarmBinding
 import com.deskwatch.app.databinding.DialogAlarmEditorBinding
 import java.util.Calendar
@@ -40,8 +40,6 @@ class AlarmActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAlarmBinding
     private lateinit var alarmStore: AlarmStore
     private lateinit var prefs: Prefs
-    /** Keeps this screen rotating with the phone, exactly like the clock home screen. */
-    private val rotationFollower by lazy { RotationFollower(this) }
 
     private lateinit var adapter: AlarmAdapter
 
@@ -70,8 +68,6 @@ class AlarmActivity : AppCompatActivity() {
     ) { /* Optional fallback */ }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Start in the orientation the clock shows, then follow the phone like the clock does.
-        rotationFollower.applyInitialOrientation()
         super.onCreate(savedInstanceState)
         binding = ActivityAlarmBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -92,7 +88,6 @@ class AlarmActivity : AppCompatActivity() {
             onDelete = { alarm -> confirmDelete(alarm) },
             onToggleSkipNext = { alarm -> toggleSkipNext(alarm) }
         )
-        // Two columns when the screen is wide, one when it is tall.
         val spanCount = if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) 2 else 1
         binding.rvAlarms.layoutManager = GridLayoutManager(this, spanCount)
         binding.rvAlarms.adapter = adapter
@@ -100,14 +95,12 @@ class AlarmActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        rotationFollower.start()
         updatePermissionBanners()
         refreshList()
     }
 
     override fun onPause() {
         super.onPause()
-        rotationFollower.stop()
         stopSoundPreview()
     }
 
@@ -159,19 +152,28 @@ class AlarmActivity : AppCompatActivity() {
     private fun refreshList() {
         val list = alarmStore.loadAll()
         adapter.update(list, prefs.use24Hour)
-        binding.tvEmptyAlarms.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+
+        val activeCount = list.count { it.enabled }
+        if (list.isNotEmpty()) {
+            binding.tvAlarmCountSubtitle.visibility = View.VISIBLE
+            binding.tvAlarmCountSubtitle.text = if (activeCount == 1) "1 active alarm" else "$activeCount active alarms"
+            binding.tvEmptyAlarms.visibility = View.GONE
+        } else {
+            binding.tvAlarmCountSubtitle.visibility = View.GONE
+            binding.tvEmptyAlarms.visibility = View.VISIBLE
+        }
 
         val now = System.currentTimeMillis()
         val next = AlarmTimeCalculator.findNextUpcoming(list, now)
         if (next != null) {
-            binding.tvNextAlarmSummary.visibility = View.VISIBLE
+            binding.cardNextAlarm.visibility = View.VISIBLE
             binding.tvNextAlarmSummary.text = getString(
                 R.string.alarm_next_at,
                 TimeFormatters.formatTimeShort(next.first.hour, next.first.minute, prefs.use24Hour),
                 TimeFormatters.formatTimeUntil(next.second, now)
             )
         } else {
-            binding.tvNextAlarmSummary.visibility = View.GONE
+            binding.cardNextAlarm.visibility = View.GONE
         }
     }
 
@@ -266,18 +268,26 @@ class AlarmActivity : AppCompatActivity() {
         val editorBinding = DialogAlarmEditorBinding.inflate(LayoutInflater.from(this))
 
         val nowCal = Calendar.getInstance()
-        val initialHour = existing?.hour ?: nowCal.get(Calendar.HOUR_OF_DAY)
-        val initialMin = existing?.minute ?: ((nowCal.get(Calendar.MINUTE) + 5) % 60)
+        var selectedHour = existing?.hour ?: nowCal.get(Calendar.HOUR_OF_DAY)
+        var selectedMinute = existing?.minute ?: ((nowCal.get(Calendar.MINUTE) + 5) % 60)
 
-        editorBinding.timePickerAlarm.setIs24HourView(prefs.use24Hour)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            editorBinding.timePickerAlarm.hour = initialHour
-            editorBinding.timePickerAlarm.minute = initialMin
-        } else {
-            @Suppress("DEPRECATION")
-            editorBinding.timePickerAlarm.currentHour = initialHour
-            @Suppress("DEPRECATION")
-            editorBinding.timePickerAlarm.currentMinute = initialMin
+        fun updateTimeDisplay() {
+            editorBinding.tvAlarmTimeDisplay.text = TimeFormatters.formatTimeShort(selectedHour, selectedMinute, prefs.use24Hour)
+        }
+        updateTimeDisplay()
+
+        editorBinding.cardTimePickerHeader.setOnClickListener {
+            TimePickerDialog(
+                this,
+                { _, h, m ->
+                    selectedHour = h
+                    selectedMinute = m
+                    updateTimeDisplay()
+                },
+                selectedHour,
+                selectedMinute,
+                prefs.use24Hour
+            ).show()
         }
 
         editorBinding.etAlarmLabel.setText(existing?.label ?: "")
@@ -289,7 +299,7 @@ class AlarmActivity : AppCompatActivity() {
         pendingRingtoneUri = existing?.ringtoneUri ?: ""
         pendingRingtoneNameView = editorBinding.tvRingtoneName
         editorBinding.tvRingtoneName.text = resolveRingtoneTitle(pendingRingtoneUri)
-        editorBinding.tvSnoozeValue.text = "$snoozeMinutes min"
+        editorBinding.tvSnoozeValue.text = getString(R.string.setting_minutes_format, snoozeMinutes)
 
         val dayViews = listOf(
             editorBinding.dayMon to AlarmItem.MASK_MON,
@@ -301,18 +311,35 @@ class AlarmActivity : AppCompatActivity() {
             editorBinding.daySun to AlarmItem.MASK_SUN
         )
 
+        val presetChips = listOf(
+            editorBinding.chipOnce to 0,
+            editorBinding.chipWeekdays to AlarmItem.MASK_WEEKDAYS,
+            editorBinding.chipWeekends to AlarmItem.MASK_WEEKENDS,
+            editorBinding.chipDaily to AlarmItem.MASK_DAILY
+        )
+
         fun styleDays() {
-            val activeBg = ContextCompat.getColor(this, R.color.accent_amber)
             val activeFg = ContextCompat.getColor(this, R.color.oled_black)
             val inactiveFg = ContextCompat.getColor(this, R.color.text_secondary)
             for ((view, mask) in dayViews) {
                 val active = (repeatMask and mask) != 0
                 if (active) {
-                    view.setBackgroundColor(activeBg)
+                    view.setBackgroundResource(R.drawable.bg_day_circle_selected)
                     view.setTextColor(activeFg)
                 } else {
-                    view.setBackgroundResource(R.drawable.bg_pill)
+                    view.setBackgroundResource(R.drawable.bg_day_circle_unselected)
                     view.setTextColor(inactiveFg)
+                }
+            }
+
+            for ((chip, mask) in presetChips) {
+                val active = repeatMask == mask
+                if (active) {
+                    chip.setBackgroundResource(R.drawable.bg_chip_selected)
+                    chip.setTextColor(activeFg)
+                } else {
+                    chip.setBackgroundResource(R.drawable.bg_chip_unselected)
+                    chip.setTextColor(inactiveFg)
                 }
             }
         }
@@ -376,23 +403,11 @@ class AlarmActivity : AppCompatActivity() {
             .setPositiveButton(R.string.alarm_save) { _, _ ->
                 stopSoundPreview()
                 requestNotificationsIfNeeded()
-                val h = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    editorBinding.timePickerAlarm.hour
-                } else {
-                    @Suppress("DEPRECATION")
-                    editorBinding.timePickerAlarm.currentHour
-                }
-                val m = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    editorBinding.timePickerAlarm.minute
-                } else {
-                    @Suppress("DEPRECATION")
-                    editorBinding.timePickerAlarm.currentMinute
-                }
                 val saved = alarmStore.upsert(
                     AlarmItem(
                         id = existing?.id ?: 0,
-                        hour = h,
-                        minute = m,
+                        hour = selectedHour,
+                        minute = selectedMinute,
                         enabled = true,
                         label = editorBinding.etAlarmLabel.text.toString().trim(),
                         repeatDaysMask = repeatMask,
@@ -421,8 +436,8 @@ class AlarmActivity : AppCompatActivity() {
             .create()
 
         dialog.show()
-        // Landscape leaves barely 250dp of height, so give the form the whole screen there and
-        // let the editor layout inside it scroll.
+        dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
         if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
             dialog.window?.setLayout(
                 ViewGroup.LayoutParams.MATCH_PARENT,

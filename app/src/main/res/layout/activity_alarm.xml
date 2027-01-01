@@ -13,7 +13,7 @@
         <!-- Top Bar -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="64dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingHorizontal="12dp">
@@ -27,15 +27,29 @@
                 android:src="@drawable/ic_back"
                 app:tint="@color/text_primary" />
 
-            <TextView
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:fontFamily="sans-serif-medium"
-                android:text="@string/alarm_title"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp" />
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:text="@string/alarm_title"
+                    android:textColor="@color/text_primary"
+                    android:textSize="20sp" />
+
+                <TextView
+                    android:id="@+id/tvAlarmCountSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </LinearLayout>
         </LinearLayout>
 
         <!-- Exact alarm warning banner (Android 12+ if revoked) -->
@@ -44,12 +58,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="10dp"
             android:background="@drawable/bg_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="12dp"
             android:visibility="gone">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_bell"
+                app:tint="@color/accent_amber" />
 
             <TextView
                 android:layout_width="0dp"
@@ -74,12 +96,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="10dp"
             android:background="@drawable/bg_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="12dp"
             android:visibility="gone">
+
+            <ImageView
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:layout_marginEnd="10dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_bell"
+                app:tint="@color/accent_amber" />
 
             <TextView
                 android:layout_width="0dp"
@@ -98,21 +128,53 @@
                 android:textColor="@color/accent_amber" />
         </LinearLayout>
 
-        <!-- Next alarm summary -->
-        <TextView
-            android:id="@+id/tvNextAlarmSummary"
-            android:layout_width="wrap_content"
+        <!-- Next alarm hero card -->
+        <LinearLayout
+            android:id="@+id/cardNextAlarm"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="10dp"
-            android:background="@drawable/bg_pill"
-            android:fontFamily="sans-serif-medium"
-            android:letterSpacing="0.04"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="5dp"
-            android:textColor="@color/accent_amber"
-            android:textSize="12sp"
-            android:visibility="gone" />
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_card_amber_subtle"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="14dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="14dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_bell"
+                app:tint="@color/accent_amber" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.10"
+                    android:text="@string/alarm_next_header"
+                    android:textColor="@color/accent_amber"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvNextAlarmSummary"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </LinearLayout>
 
         <FrameLayout
             android:layout_width="match_parent"
@@ -135,16 +197,22 @@
                 android:layout_gravity="center"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:paddingHorizontal="40dp"
+                android:paddingHorizontal="32dp"
                 android:visibility="gone">
 
-                <ImageView
-                    android:layout_width="34dp"
-                    android:layout_height="34dp"
-                    android:alpha="0.5"
-                    android:contentDescription="@string/alarm_title"
-                    android:src="@drawable/ic_alarm"
-                    app:tint="@color/text_secondary" />
+                <FrameLayout
+                    android:layout_width="64dp"
+                    android:layout_height="64dp"
+                    android:background="@drawable/bg_empty_circle">
+
+                    <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@string/alarm_title"
+                        android:src="@drawable/ic_alarm"
+                        app:tint="@color/accent_amber" />
+                </FrameLayout>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -154,12 +222,12 @@
                     android:gravity="center"
                     android:text="@string/alarm_empty_title"
                     android:textColor="@color/text_primary"
-                    android:textSize="16sp" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
+                    android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:lineSpacingExtra="3dp"
                     android:text="@string/alarm_empty"

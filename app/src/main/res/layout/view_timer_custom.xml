@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Shared by both orientations: build a one-off timer, optionally keep it as a preset. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/sectionSetup"
@@ -15,31 +14,140 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_card"
+        android:gravity="center_horizontal"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="14dp">
+        android:padding="18dp">
 
-        <!-- The duration itself, so the wheels never have to be added up in your head. -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.10"
+            android:text="TIMER DURATION"
+            android:textColor="@color/accent_amber"
+            android:textSize="11sp" />
+
+        <!-- Big Hero Total Time Display -->
         <TextView
             android:id="@+id/tvCustomTotal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="sans-serif-thin"
+            android:layout_marginTop="4dp"
+            android:fontFamily="sans-serif-medium"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:letterSpacing="0.02"
             android:text="00:05:00"
             android:textColor="@color/accent_amber"
-            android:textSize="42sp" />
+            android:textSize="46sp" />
 
+        <!-- Quick Dial Chips Row (New Type Feature) -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/chipAdd1m"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="+1m"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/chipAdd5m"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="+5m"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/chipAdd10m"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="+10m"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/chipAdd15m"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="+15m"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/chipAdd30m"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:background="@drawable/bg_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="+30m"
+                    android:textColor="@color/text_primary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/chipResetDraft"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_pill"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="5dp"
+                    android:text="Reset"
+                    android:textColor="@color/text_tertiary"
+                    android:textSize="12sp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Stepper Columns -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="16dp"
             android:baselineAligned="false"
             android:orientation="horizontal">
 
+            <!-- Hours Column -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -50,41 +158,49 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.10"
                     android:text="@string/timer_hours"
                     android:textAllCaps="true"
                     android:textColor="@color/text_tertiary"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
 
                 <ImageButton
                     android:id="@+id/btnHoursUp"
                     android:layout_width="40dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_pill"
                     android:contentDescription="@string/timer_hours_up"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_chevron_up"
-                    app:tint="@color/text_secondary" />
+                    app:tint="@color/text_primary" />
 
                 <TextView
                     android:id="@+id/tvHours"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginVertical="6dp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:text="00"
                     android:textColor="@color/text_primary"
-                    android:textSize="26sp" />
+                    android:textSize="28sp" />
 
                 <ImageButton
                     android:id="@+id/btnHoursDown"
                     android:layout_width="40dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_pill"
                     android:contentDescription="@string/timer_hours_down"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_chevron_down"
-                    app:tint="@color/text_secondary" />
+                    app:tint="@color/text_primary" />
             </LinearLayout>
 
+            <!-- Minutes Column -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -95,41 +211,49 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.10"
                     android:text="@string/timer_minutes"
                     android:textAllCaps="true"
                     android:textColor="@color/text_tertiary"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
 
                 <ImageButton
                     android:id="@+id/btnMinutesUp"
                     android:layout_width="40dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_pill"
                     android:contentDescription="@string/timer_minutes_up"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_chevron_up"
-                    app:tint="@color/text_secondary" />
+                    app:tint="@color/text_primary" />
 
                 <TextView
                     android:id="@+id/tvMinutes"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginVertical="6dp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:text="05"
                     android:textColor="@color/text_primary"
-                    android:textSize="26sp" />
+                    android:textSize="28sp" />
 
                 <ImageButton
                     android:id="@+id/btnMinutesDown"
                     android:layout_width="40dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_pill"
                     android:contentDescription="@string/timer_minutes_down"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_chevron_down"
-                    app:tint="@color/text_secondary" />
+                    app:tint="@color/text_primary" />
             </LinearLayout>
 
+            <!-- Seconds Column -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -140,61 +264,87 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-medium"
                     android:letterSpacing="0.10"
                     android:text="@string/timer_seconds"
                     android:textAllCaps="true"
                     android:textColor="@color/text_tertiary"
-                    android:textSize="10sp" />
+                    android:textSize="11sp" />
 
                 <ImageButton
                     android:id="@+id/btnSecondsUp"
                     android:layout_width="40dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_height="36dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/bg_pill"
                     android:contentDescription="@string/timer_seconds_up"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_chevron_up"
-                    app:tint="@color/text_secondary" />
+                    app:tint="@color/text_primary" />
 
                 <TextView
                     android:id="@+id/tvSeconds"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginVertical="6dp"
                     android:fontFamily="sans-serif-medium"
                     android:includeFontPadding="false"
                     android:text="00"
                     android:textColor="@color/text_primary"
-                    android:textSize="26sp" />
+                    android:textSize="28sp" />
 
                 <ImageButton
                     android:id="@+id/btnSecondsDown"
                     android:layout_width="40dp"
-                    android:layout_height="32dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_pill"
                     android:contentDescription="@string/timer_seconds_down"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
                     android:src="@drawable/ic_chevron_down"
-                    app:tint="@color/text_secondary" />
+                    app:tint="@color/text_primary" />
             </LinearLayout>
         </LinearLayout>
 
-        <EditText
-            android:id="@+id/etTimerLabel"
+        <!-- Label Input -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="46dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_pill"
-            android:hint="@string/timer_label_hint"
-            android:importantForAutofill="no"
-            android:inputType="textCapSentences"
-            android:maxLines="1"
-            android:paddingHorizontal="16dp"
-            android:textColor="@color/text_primary"
-            android:textColorHint="@color/text_tertiary"
-            android:textSize="14sp" />
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_input_field"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp">
 
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_label"
+                app:tint="@color/accent_amber" />
+
+            <EditText
+                android:id="@+id/etTimerLabel"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/timer_label_hint"
+                android:importantForAutofill="no"
+                android:inputType="textCapSentences"
+                android:maxLines="1"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_tertiary"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Action Row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="14dp"
             android:orientation="horizontal">
 
             <com.google.android.material.button.MaterialButton

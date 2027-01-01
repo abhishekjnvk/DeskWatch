@@ -71,7 +71,7 @@
     <string name="alarm_repeat">Repeat</string>
     <string name="alarm_weekdays">Weekdays</string>
     <string name="alarm_weekends">Weekends</string>
-    <string name="alarm_daily">Every day</string>
+    <string name="alarm_daily">Daily</string>
     <string name="alarm_once">Once</string>
     <string name="alarm_skip_next">Skip next</string>
     <string name="alarm_skip_undo">Skipped · Undo</string>
@@ -90,6 +90,8 @@
     <string name="alarm_exact_permission_needed">Exact alarm permission is required for reliable wakeups in Doze mode.</string>
     <string name="alarm_fullscreen_permission_needed">Full-screen alert permission is needed on Android 14+ to wake over the lock screen.</string>
     <string name="alarm_grant">Grant</string>
+    <string name="alarm_next_header">NEXT ALARM</string>
+    <string name="alarm_add_first">+ Add Alarm</string>
     <string name="alarm_next_in">Alarm in %1$s</string>
     <string name="alarm_next_at">Next %1$s · in %2$s</string>
     <string name="alarm_in">in %1$s</string>

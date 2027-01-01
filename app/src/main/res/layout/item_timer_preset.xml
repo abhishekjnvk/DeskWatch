@@ -8,13 +8,14 @@
         android:id="@+id/cardPresetBody"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_preset"
+        android:background="@drawable/bg_card"
         android:clickable="true"
         android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
         android:gravity="center"
         android:minHeight="64dp"
         android:orientation="vertical"
-        android:paddingHorizontal="8dp"
+        android:paddingHorizontal="10dp"
         android:paddingVertical="12dp">
 
         <TextView
@@ -25,7 +26,7 @@
             android:includeFontPadding="false"
             android:text="25m"
             android:textColor="@color/text_primary"
-            android:textSize="19sp" />
+            android:textSize="18sp" />
 
         <TextView
             android:id="@+id/tvPresetLabel"
@@ -35,7 +36,7 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Pomodoro"
-            android:textColor="@color/text_secondary"
+            android:textColor="@color/accent_amber"
             android:textSize="11sp" />
     </LinearLayout>
 
@@ -48,7 +49,7 @@
         android:contentDescription="@string/timer_delete_preset"
         android:gravity="center"
         android:text="✕"
-        android:textColor="@color/text_secondary"
+        android:textColor="@color/danger"
         android:textSize="15sp"
         android:visibility="gone" />
 </FrameLayout>

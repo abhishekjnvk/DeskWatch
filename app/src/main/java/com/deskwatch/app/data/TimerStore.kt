@@ -5,7 +5,6 @@ import com.deskwatch.app.core.StorageHelper
 import com.deskwatch.app.core.TimeFormatters
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.UUID
 
 class TimerStore(context: Context) {
 
@@ -41,108 +40,49 @@ class TimerStore(context: Context) {
         saveState(TimerState())
     }
 
-    fun loadPresets(): List<TimerPreset> = visiblePresets(
-        builtIns = BUILT_IN_PRESETS,
-        hiddenIds = loadHiddenPresetIds(),
-        custom = loadCustomPresets()
-    )
-
-    fun hasHiddenPresets(): Boolean = loadHiddenPresetIds().isNotEmpty()
-
-    /**
-     * Removes a preset of either kind. Built-ins are only hidden so they can come back with
-     * [restoreDefaults] — deleting "30 min" forever would be a trap.
-     */
-    fun deletePreset(preset: TimerPreset) {
-        if (preset.isBuiltIn) {
-            saveHiddenPresetIds(loadHiddenPresetIds() + preset.id)
-        } else {
-            saveCustomPresets(loadCustomPresets().filterNot { it.id == preset.id })
-        }
-    }
-
-    /** Puts a single deleted preset back, for the undo action. */
-    fun restorePreset(preset: TimerPreset) {
-        if (preset.isBuiltIn) {
-            saveHiddenPresetIds(loadHiddenPresetIds() - preset.id)
-            return
-        }
-        val custom = loadCustomPresets().toMutableList()
-        if (custom.none { it.id == preset.id }) {
-            custom.add(preset)
-            saveCustomPresets(custom)
-        }
-    }
-
-    /** Brings back every hidden built-in preset. */
-    fun restoreDefaults() {
-        saveHiddenPresetIds(emptySet())
-    }
-
-    fun addCustomPreset(durationMs: Long, label: String): TimerPreset {
-        val cleanLabel = label.trim().ifEmpty { TimeFormatters.formatPresetLabel(durationMs) }
-        val preset = TimerPreset(
-            id = "custom_${UUID.randomUUID()}",
-            label = cleanLabel,
-            durationMs = durationMs,
-            isBuiltIn = false
-        )
-        val list = loadCustomPresets().toMutableList()
-        list.add(preset)
-        saveCustomPresets(list)
-        return preset
-    }
-
-    private fun loadHiddenPresetIds(): Set<String> {
-        val raw = sp.getString(KEY_HIDDEN_PRESETS, null) ?: return emptySet()
+    fun loadRecentPresets(): List<TimerPreset> {
+        val raw = sp.getString(KEY_RECENT_TIMERS, null) ?: return DEFAULT_RECENTS
         return runCatching {
             val arr = JSONArray(raw)
-            buildSet {
-                for (i in 0 until arr.length()) add(arr.getString(i))
-            }
-        }.getOrDefault(emptySet())
-    }
-
-    private fun saveHiddenPresetIds(ids: Set<String>) {
-        val arr = JSONArray()
-        ids.forEach { arr.put(it) }
-        sp.edit().putString(KEY_HIDDEN_PRESETS, arr.toString()).apply()
-    }
-
-    private fun loadCustomPresets(): List<TimerPreset> {
-        val raw = sp.getString(KEY_CUSTOM_PRESETS, null) ?: return emptyList()
-        val result = mutableListOf<TimerPreset>()
-        try {
-            val arr = JSONArray(raw)
+            val list = mutableListOf<TimerPreset>()
             for (i in 0 until arr.length()) {
                 val o = arr.getJSONObject(i)
-                result.add(
+                list.add(
                     TimerPreset(
-                        id = o.getString("id"),
-                        label = o.getString("label"),
-                        durationMs = o.getLong("durationMs"),
+                        id = o.optString("id", "recent_$i"),
+                        label = o.optString("label", ""),
+                        durationMs = o.optLong("durationMs", 300_000L),
                         isBuiltIn = false
                     )
                 )
             }
-        } catch (_: Exception) {
-            return emptyList()
-        }
-        return result
+            if (list.isEmpty()) DEFAULT_RECENTS else list.take(3)
+        }.getOrDefault(DEFAULT_RECENTS)
     }
 
-    private fun saveCustomPresets(presets: List<TimerPreset>) {
+    fun recordRecentTimer(durationMs: Long, label: String) {
+        if (durationMs <= 0L) return
+        val cleanLabel = label.trim().ifEmpty { TimeFormatters.formatPresetLabel(durationMs) }
+        val newPreset = TimerPreset(
+            id = "recent_${durationMs}_${cleanLabel.hashCode()}",
+            label = cleanLabel,
+            durationMs = durationMs,
+            isBuiltIn = false
+        )
+        val current = loadRecentPresets().toMutableList()
+        current.removeAll { it.durationMs == durationMs && it.label == cleanLabel }
+        current.add(0, newPreset)
+        val trimmed = current.take(3)
+
         val arr = JSONArray()
-        for (p in presets) {
-            arr.put(
-                JSONObject().apply {
-                    put("id", p.id)
-                    put("label", p.label)
-                    put("durationMs", p.durationMs)
-                }
-            )
+        for (p in trimmed) {
+            arr.put(JSONObject().apply {
+                put("id", p.id)
+                put("label", p.label)
+                put("durationMs", p.durationMs)
+            })
         }
-        sp.edit().putString(KEY_CUSTOM_PRESETS, arr.toString()).apply()
+        sp.edit().putString(KEY_RECENT_TIMERS, arr.toString()).apply()
     }
 
     companion object {
@@ -154,27 +94,12 @@ class TimerStore(context: Context) {
         private const val KEY_END_WALL_MS = "end_wall_ms"
         private const val KEY_LABEL = "label"
         private const val KEY_AUTO_BREAK_MS = "auto_break_ms"
-        private const val KEY_CUSTOM_PRESETS = "custom_presets_json"
-        private const val KEY_HIDDEN_PRESETS = "hidden_presets_json"
+        private const val KEY_RECENT_TIMERS = "recent_timers_json"
 
-        /** Built-ins the user deleted, then saved presets, in the order the grid shows them. */
-        fun visiblePresets(
-            builtIns: List<TimerPreset>,
-            hiddenIds: Set<String>,
-            custom: List<TimerPreset>
-        ): List<TimerPreset> = builtIns.filterNot { it.id in hiddenIds } + custom
-
-
-        val BUILT_IN_PRESETS = listOf(
-            TimerPreset("b_1m", "1 min", 60_000L, true),
-            TimerPreset("b_3m", "3 min", 180_000L, true),
-            TimerPreset("b_5m", "5 min", 300_000L, true),
-            TimerPreset("b_10m", "10 min", 600_000L, true),
-            TimerPreset("b_15m", "15 min", 900_000L, true),
-            TimerPreset("b_25m", "Pomodoro", 1_500_000L, true),
-            TimerPreset("b_30m", "30 min", 1_800_000L, true),
-            TimerPreset("b_45m", "45 min", 2_700_000L, true),
-            TimerPreset("b_60m", "1 hour", 3_600_000L, true)
+        val DEFAULT_RECENTS = listOf(
+            TimerPreset("r_5m", "5 min", 300_000L, false),
+            TimerPreset("r_15m", "15 min", 900_000L, false),
+            TimerPreset("r_25m", "Pomodoro", 1_500_000L, false)
         )
     }
 }
